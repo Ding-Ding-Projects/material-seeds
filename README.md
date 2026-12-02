@@ -27,3 +27,12 @@ The app works without an account. Search, saved products, guide progress and dis
 ## Coverage
 
 The first version implements the catalog, browsing controls, private-to-browser settings, guided help, and static delivery described above. It does not claim parity with a desktop regular-expression suite, a translated interface, a verified Windows installer, or a published container image. See `FEATURES.md` for status.
+
+## Other editions
+
+- [Live catalog](https://ding-ding-projects.github.io/material-seeds/)
+- [Windows portable catalog](desktop/README.md)
+- [Windows deployment assistant](deployment-assistant/README.md)
+- [Bootable Linux appliance](appliance/README.md)
+- [Releases and checksums](https://github.com/Ding-Ding-Projects/material-seeds/releases)
+- [Delivery status and limits](ROADMAP.md)

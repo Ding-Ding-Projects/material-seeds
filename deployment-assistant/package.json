@@ -1,0 +1,47 @@
+{
+  "name": "material-seeds-deployment-assistant",
+  "productName": "Material Seeds Deployment Assistant",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deploy and manage local Material Seeds Docker instances",
+  "main": "main.cjs",
+  "scripts": {
+    "test": "node --test model.test.cjs",
+    "start": "electron .",
+    "package:win": "electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "org.dingdingprojects.materialseeds.deploy",
+    "asar": true,
+    "files": [
+      "main.cjs",
+      "model.cjs",
+      "preload.cjs",
+      "ui/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "bundle",
+        "to": "bundle"
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Material-seeds-Deployment-Assistant-Windows-x64.exe"
+    }
+  }
+}

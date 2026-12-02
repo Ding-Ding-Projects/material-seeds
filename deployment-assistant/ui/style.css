@@ -1,0 +1,13 @@
+:root {color-scheme:light dark;font:16px/1.5 system-ui,sans-serif}
+body {margin:0;background:light-dark(#eef4ec,#121a14);color:light-dark(#183423,#d9efdf)}
+main {max-width:920px;margin:auto;padding:24px 4vw}
+.kicker {letter-spacing:.15em;font-weight:700;color:light-dark(#365c48,#a8cab4)}
+h1 {font-size:2.4rem;line-height:1.05;margin:.3em 0} h2 {margin-top:0}
+section {background:light-dark(#fbfffa,#1d2b21);border:1px solid light-dark(#d0dfd3,#395343);margin:16px 0;padding:18px;border-radius:18px}
+label {display:block;margin:10px 0}
+button,input {font:inherit;border-radius:8px;padding:5px 9px}
+button {background:light-dark(#245a36,#b6e4c5);color:light-dark(white,#183423);border:none;margin:.25em .35em .25em 0;cursor:pointer}
+button:disabled {opacity:.55;cursor:wait}
+:focus-visible {outline:3px solid #a46c0d;outline-offset:2px}
+pre {white-space:pre-wrap;overflow-wrap:anywhere;background:light-dark(#e4ede4,#101a13);padding:12px;border-radius:8px}
+.hint,#provenance {font-size:.9rem} .instance {border-top:1px solid #8aa394;margin-top:12px;padding-top:10px}
