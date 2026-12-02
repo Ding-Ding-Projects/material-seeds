@@ -1,0 +1,85 @@
+name: Verified edition release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/release.yml
+permissions:
+  contents: read
+concurrency:
+  group: material-seeds-release
+  cancel-in-progress: false
+jobs:
+  docker:
+    uses: ./.github/workflows/docker.yml
+  windows:
+    uses: ./.github/workflows/desktop.yml
+  appliance:
+    uses: ./.github/workflows/appliance.yml
+  assistant:
+    uses: ./.github/workflows/deployment-assistant.yml
+  registry:
+    needs: [docker]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: material-seeds-docker-amd64
+          path: image
+      - name: Publish and read back the container manifest
+        env:
+          IMAGE_TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:v0.1.${GITHUB_RUN_NUMBER}"
+          docker load --input image/material-seeds-docker-amd64.tar.gz
+          locked="$(docker image inspect material-seeds:portable --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}')"
+          test "$locked" = "$GITHUB_SHA"
+          printf '%s' "$IMAGE_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          docker tag material-seeds:portable "$image"
+          docker push "$image"
+          docker manifest inspect "$image" >/dev/null
+  publish:
+    needs: [docker, windows, appliance, assistant]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: downloads
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build guide and collect matching, tested packages
+        run: |
+          python -m pip install 'reportlab==4.4.9'
+          mkdir -p release
+          cp downloads/material-seeds-docker-amd64/material-seeds-docker-amd64.tar.gz release/
+          cp downloads/material-seeds-windows-x64/Material-seeds-Windows-x64.exe release/
+          cp downloads/Material-seeds-Linux-appliance-amd64/material-seeds-appliance-amd64.iso release/
+          cp downloads/material-seeds-deployment-assistant-windows-x64/Material-seeds-Deployment-Assistant-Windows-x64.exe release/
+          python scripts/build-guide.py --output release/material-seeds-guide.pdf
+          (
+            cd release
+            sha256sum -- *.exe *.iso *.tar.gz *.pdf > SHA256SUMS.txt
+            sha256sum -c SHA256SUMS.txt
+          )
+      - name: Publish and verify a normal release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v0.1.${GITHUB_RUN_NUMBER}"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" release/* --target "$GITHUB_SHA" --title "Material Seeds $tag" --notes "Catalog, portable desktop app, local Docker deployment assistant, Docker image, bootable amd64 appliance, and phone guide. Built from revision $GITHUB_SHA. Appliance boot and physical-device installation are not covered by the image-build checks."
+          fi
+          actual="$(git ls-remote origin "refs/tags/$tag" | cut -f1)"
+          test "$actual" = "$GITHUB_SHA"
+          gh release view "$tag" --json isDraft,isPrerelease,assets | python -c 'import json,sys; from pathlib import Path; r=json.load(sys.stdin); assert not r["isDraft"] and not r["isPrerelease"]; assert {p.name for p in Path("release").iterdir()} == {a["name"] for a in r["assets"]}'
