@@ -23,6 +23,7 @@ FIELDS = {
     "days to flowering": "bloom", "days to germination": "germination",
     "days to sprout": "germination", "planting depth": "depth",
     "plant spacing": "spacing", "days to seed": "seed",
+    "growing height": "growingHeight", "plant height": "growingHeight", "mature height": "growingHeight",
 }
 KNOWN_TYPES = {"Vegetable Seeds": "Vegetables", "Herb Seeds": "Herbs",
     "Flower Seeds": "Flowers", "Flower Seeds - Wildflower Bag": "Flowers",
@@ -72,12 +73,30 @@ def details(markup):
 def timeline(value):
     if not value:
         return None
-    m = re.fullmatch(r'(?:about |approx\.? |approximately )?(\d{1,3})(?:\s*(?:[-–—]|to)\s*(\d{1,3}))?\s*(\+)?\s*(?:days?)?\.?', value.strip(), re.I)
+    cleaned = re.sub(r"\s+(?:after|from)\s+(?:(?:an? |the )?(?:outdoor )?transplant\w*|direct sow\w*|sow\w*|planting|seeding)\b.*$", "", value, flags=re.I)
+    m = re.fullmatch(r'(?:about |approx\.? |approximately )?(\d{1,3})(?:\s*(?:[-–—]|to)\s*(\d{1,3}))?\s*(\+)?\s*(?:days?)?\.?', cleaned.strip(), re.I)
     if not m:
         return None
     low = int(m[1])
     high = int(m[2]) if m[2] else low
     return [low, high if not m[3] else None] if 0 < low <= high else None
+
+def timing_basis(value):
+    if not value:
+        return None
+    if re.search(r"\b(?:after|from)\s+[^.]{0,18}\btransplant",value,re.I):
+        return "transplant"
+    if re.search(r"\b(?:after|from)\s+(?:direct )?(?:sow|seed)",value,re.I):
+        return "sowing"
+    return "unspecified"
+
+def max_height_cm(value):
+    if not value or re.search(r"\+|more than|at least",value,re.I):
+        return None
+    match=re.search(r'(?:\d+(?:[.,]\d+)?\s*(?:-|–|to)\s*)?(\d+(?:[.,]\d+)?)\s*(cm|inches|in\.|in\b|")',value,re.I)
+    if not match:
+        return None
+    return round(float(match[1].replace(",", ".")) * (1 if match[2].lower()=="cm" else 2.54),1)
 
 def tags(product, prefix):
     return list(dict.fromkeys(t.split("_", 1)[1] for t in product["tags"] if t.startswith(prefix + "_")))
@@ -122,7 +141,8 @@ def make(product, data, state):
         tt = (product["product_type"] + " " + name).lower()
         group = "Seeds & growing kits" if any(t in tt for t in ("seed","sprout","microgreen","grow kit")) else "Other"
     planting = tags(product, "Planting")
-    height = next(iter(tags(product, "Height")), None)
+    height_tag = next(iter(tags(product, "Height")), None)
+    height = data.get("growingHeight") or height_tag
     suitability, why = classify(product, group, height, planting)
     variants = sorted(({"name": v["title"], "available": v["available"], "cents": round(float(v["price"])*100)}
                        for v in product["variants"]), key=lambda v: v["cents"])
@@ -133,7 +153,7 @@ def make(product, data, state):
     return {"name": name, "handle": handle, "kind":group, "type":product["product_type"], "image":source_image,
             "inStock":bool(available), "price":min(all_prices, default=None), "maxPrice":max(all_prices, default=None),
             "variants":variants if len(variants)>1 else [], "metric":time_key, "days":timeline(data.get(time_key)),
-            "details":data, "specStatus":state, "height":height, "sun":tags(product,"Sun Requirement"),
+            "details":data, "specStatus":state, "height":height, "heightMaxCm":max_height_cm(height),"heightSource":"product" if data.get("growingHeight") else "tag" if height_tag else None,"basis":timing_basis(data.get(time_key)), "sun":tags(product,"Sun Requirement"),
             "water":tags(product,"Water Needs"), "planting":planting, "color":tags(product,"Color"),
             "plantType":tags(product,"Plant Type"), "cabinet":suitability, "why":why}
 

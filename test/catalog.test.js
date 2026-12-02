@@ -44,3 +44,13 @@ test("CSV, variants, pagination and export safety",()=>{
  const out=csv([{...handle("radish-german-giant"),name:"=2+2"}]);
  assert.match(out,/"'=2\+2"/);assert.match(out,/https:\/\/mckenzieseeds\.com\/products\/radish-german-giant/);
 });
+test("default seed scope excludes merchandise without hiding it from the full store",()=>{
+ const seed=selectProducts(values,{scope:"seeds",sort:"recommended",stock:true});
+ const merch=selectProducts(values,{scope:"supplies",stock:true});
+ const all=selectProducts(values,{scope:"all",stock:true});
+ assert.ok(seed.length>=300 && merch.length>0);
+ assert.equal(seed.length+merch.length,all.length);
+ assert.ok(seed.every(p=>p.cabinet!=="na"));
+ assert.ok(merch.some(p=>p.kind==="Apparel & accessories"));
+ assert.ok(seed[0].inStock && seed[0].cabinet==="good");
+});

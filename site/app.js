@@ -5,36 +5,90 @@ const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fa
 const write=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v));}catch{}};
 const safeImage=s=>{try{const u=new URL(s);if(u.protocol!=="https:"||!["cdn.shopify.com","mckenzieseeds.com"].includes(u.hostname))return "";u.searchParams.set("width","440");return u.href;}catch{return "";}};
 const tabSeed="material-seeds-";
-const defaults={theme:"system",perPage:24,compact:false};
+const defaults={theme:"system",perPage:24,compact:false,layout:"grid"};
 let settings={...defaults,...read(tabSeed+"settings",{})};
 let saved=new Set(read(tabSeed+"saved",[]));
-let data=[],byHandle=new Map(),selected=[],page=1,view="browse",regex=null,regexQuery="",ready=false,toastTimer=0;
+let compare=new Set();
+let data=[],byHandle=new Map(),selected=[],page=1,view="browse",scope="seeds",regex=null,regexQuery="",ready=false,toastTimer=0;
 const showToast=message=>{clearTimeout(toastTimer);$("toast").textContent=message;$("toast").hidden=false;toastTimer=setTimeout(()=>$("toast").hidden=true,2300);};
 const fitHTML=p=>'<span class="chip '+escape(p.cabinet)+'">'+escape(fitLabels[p.cabinet])+'</span>';
 const picture=p=>{const img=safeImage(p.image);return img?'<img loading="lazy" decoding="async" width="400" height="400" src="'+escape(img)+'" alt="'+escape(p.name)+'">':'<img class="placeholder" width="53" height="53" src="./sprout.svg" alt="">';};
+const basisLabel=p=>({sowing:"After sowing",transplant:"After transplant",unspecified:"Start not specified"}[p.basis]??"Not listed");
 const toggled=p=>saved.has(p.handle);
-const cards=p=>'<article class="card"><div class="image-wrap">'+picture(p)+'<button type="button" class="favorite" data-save="'+escape(p.handle)+'" aria-pressed="'+toggled(p)+'" aria-label="'+(toggled(p)?"Remove ":"Save ")+escape(p.name)+'">'+(toggled(p)?"★":"☆")+'</button></div><div class="card-inner"><div class="card-label"><span>'+escape(p.kind)+'</span><span>'+(p.inStock?"In stock":"Out of stock")+'</span></div><h3>'+escape(p.name)+'</h3><div class="card-meta">'+fitHTML(p)+(p.metric?'<span class="chip">'+escape(growLabel(p))+'</span>':'')+'</div><div class="card-money">'+escape(formatPrice(p))+' <small>CAD</small></div><div class="card-actions"><button type="button" class="outline" data-details="'+escape(p.handle)+'">Details</button><a class="primary" href="'+escape(productURL(p))+'">View at McKenzie</a></div></div></article>';
+const shortTiming=p=>p.metric ? p.details[p.metric] : "Not listed";
+const cards=p=>`<article class="card">
+  <div class="image-wrap">${picture(p)}
+    <button type="button" class="favorite" data-save="${escape(p.handle)}" aria-pressed="${toggled(p)}" aria-label="${toggled(p)?"Remove ":"Save "}${escape(p.name)}">${toggled(p)?"★":"☆"}</button>
+  </div>
+  <div class="card-inner">
+    <div class="card-label"><span>${escape(p.kind)}</span><span class="stock-label ${p.inStock?"":"out"}">${p.inStock?"In stock":"Out of stock"}</span></div>
+    <h3>${escape(p.name)}</h3>
+    <div class="card-facts">
+      <span><small>${escape(p.metric?metricLabels[p.metric]:"Growing time")}</small><strong>${escape(shortTiming(p))}</strong></span>
+      <span><small>Listed height</small><strong>${escape(p.height||"Not listed")}</strong></span>
+    </div>
+    <div class="card-meta">${p.cabinet==="na"?"":fitHTML(p)}</div>
+    <div class="card-money">${escape(formatPrice(p))} <small>CAD</small></div>
+    <div class="card-actions">
+      <button type="button" class="outline" data-details="${escape(p.handle)}">Details</button>
+      <button type="button" class="compare-toggle" aria-pressed="${compare.has(p.handle)}" aria-label="Compare ${escape(p.name)}" data-compare="${escape(p.handle)}">${compare.has(p.handle)?"Added":"Compare"}</button>
+      <a class="primary" href="${escape(productURL(p))}">McKenzie</a>
+    </div>
+  </div></article>`;
+function setScope(next){
+  scope=next;
+  for(const b of document.querySelectorAll("[data-scope]"))b.setAttribute("aria-pressed",String(b.dataset.scope===scope));
+}
+function showCompareDock(){
+  const list=[...compare].map(h=>byHandle.get(h)).filter(Boolean);
+  $("compareDock").hidden=list.length===0;
+  $("compareCount").textContent=list.length+" of 4 selected";
+  $("compareNames").textContent=list.map(p=>p.name).join(" · ");
+  $("openCompare").disabled=list.length<2;
+}
+function showComparison(){
+  const list=[...compare].map(h=>byHandle.get(h)).filter(Boolean);
+  if(list.length<2)return;
+  const rows=[
+    ["Price (CAD)",p=>formatPrice(p)],
+    ["Availability",p=>p.inStock?"In stock":"Out of stock"],
+    ["Published milestone",growLabel],
+    ["Timing basis",basisLabel],
+    ["Germination",p=>p.details.germination||"Not listed"],
+    ["Mature height",p=>p.height||"Not listed"],
+    ["Sun requirement",p=>p.sun.join(", ")||"Not listed"],
+    ["Cabinet estimate",p=>fitLabels[p.cabinet]],
+    ["Cabinet notes",p=>p.why],
+  ];
+  const head=list.map(p=>'<th scope="col">'+escape(p.name)+'</th>').join("");
+  const body=rows.map(([label,v])=>'<tr><th scope="row">'+escape(label)+'</th>'+list.map(p=>'<td>'+escape(v(p))+'</td>').join("")+'</tr>').join("");
+  const links='<tr><th scope="row">Official listing</th>'+list.map(p=>'<td><a href="'+escape(productURL(p))+'">View at McKenzie</a></td>').join("")+'</tr>';
+  $("compareBody").innerHTML='<p>Official growing milestones are not indoor guarantees. The cabinet column is a separate estimate.</p><div class="compare-scroll" tabindex="0" aria-label="Scrollable comparison"><table class="compare-grid"><thead><tr><th scope="col">Specification</th>'+head+'</tr></thead><tbody>'+body+links+'</tbody></table></div>';
+  $("compareDialog").showModal();
+}
 function updateCount(){
   const budget=$("budget").value;
   const h=$("height").value.trim();
-  selected=selectProducts(data,{q:$("search").value,kind:$("kind").value,fit:$("cabinet").value,sun:$("sun").value,window:$("window").value,height:h?Number(h):null,budget:budget.trim()&&Number.isFinite(Number(budget))?Math.max(0,Math.round(Number(budget)*100)):null,stock:$("stock").checked,sort:$("sort").value,regex,saved:view==="saved"?saved:null});
+  selected=selectProducts(data,{scope:view==="saved"?"all":scope,q:$("search").value,kind:$("kind").value,fit:$("cabinet").value,sun:$("sun").value,window:$("window").value,basis:$("basis").value,height:h?Number(h):null,budget:budget.trim()&&Number.isFinite(Number(budget))?Math.max(0,Math.round(Number(budget)*100)):null,stock:$("stock").checked,sort:$("sort").value,regex,saved:view==="saved"?saved:null});
   const info=pageInfo(selected.length,page,settings.perPage);page=info.page;
   $("savedCount").textContent=saved.size;
   $("count").textContent=selected.length?((info.start+1)+"–"+info.end+" of "+selected.length+" products"):"No matching products";
   $("export").disabled=!selected.length;
+  showCompareDock();
   $("cards").innerHTML=selected.length?selected.slice(info.start,info.end).map(cards).join(""):'<div class="empty"><h3>'+ (view==="saved"&&!saved.size?"No saved products yet":"No matches for these filters") +'</h3><p>'+ (view==="saved"&&!saved.size?"Tap the star on any product to keep it here.":"Try a wider search, a higher price cap, or turn off In stock only.") +'</p><button type="button" class="outline" data-clear>Clear filters</button></div>';
   $("pages").innerHTML=info.pages>1?'<button type="button" class="outline" data-page="'+(page-1)+'" '+(page===1?"disabled":"")+'>Previous</button><span>Page '+page+' of '+info.pages+'</span><button type="button" class="outline" data-page="'+(page+1)+'" '+(page===info.pages?"disabled":"")+'>Next</button>':"";
 }
 function refresh(){page=1;if(ready)updateCount();}
 function reset(){
-  for(const id of ["search","kind","cabinet","sun","window","height","budget"]) $(id).value="";
-  $("sort").value="name";$("stock").checked=view!=="saved";clearRegex();refresh();
+  for(const id of ["search","kind","cabinet","sun","window","basis","height","budget"]) $(id).value="";
+  $("sort").value="recommended";$("stock").checked=view!=="saved";clearRegex();refresh();
 }
 function clearRegex(){regex=null;regexQuery="";$("regexActive").hidden=true;refresh();}
 function showView(next){
   view=next;$("catalogTitle").textContent=view==="saved"?"Saved products":"Browse the catalog";
   for(const id of ["browseNav","savedNav"]) $(id).toggleAttribute("aria-current",id.startsWith(view));
   $(view+"Nav").setAttribute("aria-current","page");
+  setScope(view==="saved"?"all":"seeds");
   reset();
   $("catalog").scrollIntoView({block:"start"});
 }
@@ -42,13 +96,16 @@ function updateSettings(){
   if(settings.theme==="system") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme=settings.theme;
   document.body.classList.toggle("compact",settings.compact);
+  $("cards").classList.toggle("list-view",settings.layout==="list");
+  $("gridView").setAttribute("aria-pressed",String(settings.layout!=="list"));
+  $("tableView").setAttribute("aria-pressed",String(settings.layout==="list"));
   $("theme").value=settings.theme;$("perPage").value=settings.perPage;$("compact").checked=settings.compact;
   write(tabSeed+"settings",settings);refresh();
 }
 function showProduct(p){
   const pairs=[["Price",formatPrice(p)+" CAD"],["Availability",p.inStock?"In stock in catalog":"Out of stock in catalog"],
     ...Object.entries(p.details).map(([k,v])=>[metricLabels[k]||k,v]),
-    ["Listed height",p.height],["Sun",p.sun.join(", ")],["Water",p.water.join(", ")],["Planting",p.planting.join(", ")],["Plant type",p.plantType.join(", ")],["Color",p.color.join(", ")]].filter(([,v])=>v);
+    ["Timing basis",p.metric?basisLabel(p):null],["Listed height",p.details.growingHeight?null:p.height],["Height source",p.heightSource==="product"?"Merchant’s cultivar specification":p.heightSource==="tag"?"Merchant’s catalog height band":null],["Sun",p.sun.join(", ")],["Water",p.water.join(", ")],["Planting",p.planting.join(", ")],["Plant type",p.plantType.join(", ")],["Color",p.color.join(", ")]].filter(([,v])=>v);
   const img=safeImage(p.image);
   $("detailTitle").textContent=p.name;
   const variantText=p.variants.length?'<h3>Variants</h3><ul>'+p.variants.map(v=>"<li>"+escape(v.name)+": "+escape(formatPrice({price:v.cents}))+" CAD · "+(v.available?"In stock":"Out of stock")+"</li>").join("")+'</ul>':"";
@@ -92,10 +149,21 @@ function showGuideStep(){
   $("guideBack").disabled=guideIndex===0;$("guideNext").textContent=guideIndex===guide.length-1?"Done":"Next";
   write(tabSeed+"guide",guideIndex);
 }
-for(const id of ["search","kind","cabinet","sun","window","height","budget","stock","sort"])$(id).addEventListener(["search","budget","height"].includes(id)?"input":"change",refresh);
+for(const id of ["search","kind","cabinet","sun","window","basis","height","budget","stock","sort"])$(id).addEventListener(["search","budget","height"].includes(id)?"input":"change",refresh);
 $("reset").onclick=reset;
+for(const b of document.querySelectorAll("[data-scope]")) b.onclick=()=>{
+  if(view==="saved")showView("browse");
+  setScope(b.dataset.scope);$("kind").value="";refresh();
+};
+$("filterToggle").onclick=()=>{const open=$("filterPanel").classList.toggle("open");$("filterToggle").setAttribute("aria-expanded",String(open));$("filterToggle").textContent=open?"Hide filters":"Filters";};
+$("heroCabinet").onclick=()=>{if(view==="saved")showView("browse");setScope("seeds");reset();$("cabinet").value="good";refresh();$("catalog").scrollIntoView({block:"start"});};
+$("gridView").onclick=()=>{settings.layout="grid";updateSettings();};
+$("tableView").onclick=()=>{settings.layout="list";updateSettings();};
+$("openCompare").onclick=showComparison;
+$("clearCompare").onclick=()=>{compare.clear();updateCount();$("count").setAttribute("tabindex","-1");$("count").focus({preventScroll:true});};
 for(const b of document.querySelectorAll("[data-quick]")) b.onclick=()=>{
   if(view==="saved")showView("browse");else reset();
+  setScope("seeds");
   const k=b.dataset.quick;
   if(k==="cabinet")$("cabinet").value="good";else if(k==="30")$("window").value="30";else $("search").value=k;
   refresh();
@@ -116,6 +184,15 @@ $("resetSettings").onclick=()=>{settings={...defaults};updateSettings();showToas
 $("cards").onclick=e=>{const btn=e.target.closest("button");if(!btn)return;
   if(btn.hasAttribute("data-clear")){reset();return;}
   if(btn.dataset.details){showProduct(byHandle.get(btn.dataset.details));return;}
+  if(btn.dataset.compare){
+    const id=btn.dataset.compare;
+    if(compare.has(id))compare.delete(id);
+    else if(compare.size>=4){showToast("You can compare up to four products.");return;}
+    else compare.add(id);
+    updateCount();
+    [...$("cards").querySelectorAll("[data-compare]")].find(b=>b.dataset.compare===id)?.focus({preventScroll:true});
+    return;
+  }
   if(btn.dataset.save){const id=btn.dataset.save;if(saved.has(id)){saved.delete(id);showToast("Removed from saved products.");}else{saved.add(id);showToast("Saved in this browser.");}write(tabSeed+"saved",[...saved]);updateCount();const ref=[...$("cards").querySelectorAll("[data-save]")].find(b=>b.dataset.save===id);(ref||$("savedNav")).focus({preventScroll:true});}
 };
 $("pages").onclick=e=>{const b=e.target.closest("button");if(!b)return;page=Number(b.dataset.page);updateCount();$("count").scrollIntoView({block:"center"});};
@@ -128,6 +205,15 @@ async function load(){
     const res=await fetch("./catalog.json",{cache:"no-cache"});if(!res.ok)throw Error("Catalog unavailable");
     const shot=await res.json();if(!Array.isArray(shot.products)||!shot.products.length)throw Error("Empty catalog");
     data=shot.products;byHandle=new Map(data.map(p=>[p.handle,p]));
+    const featured=byHandle.get("radish-german-giant");
+    if(featured){
+      const img=safeImage(featured.image);
+      if(img){const u=new URL(img);u.searchParams.set("width","960");$("featureImage").src=u.href;$("featureImage").alt=featured.name;}
+      $("featureName").textContent=featured.name;
+      $("featureTime").textContent=growLabel(featured)+" · "+formatPrice(featured)+" CAD";
+      $("featureDetails").disabled=false;
+      $("featureDetails").onclick=()=>showProduct(featured);
+    }
     const populate=(id,values)=>{for(const v of [...new Set(values)].sort()){const option=document.createElement("option");option.value=v;option.textContent=v;$(id).append(option);}};
     populate("kind",data.map(p=>p.kind));populate("sun",data.flatMap(p=>p.sun));
     $("listingStat").textContent=data.length;$("stockStat").textContent=data.filter(p=>p.inStock).length;$("timeStat").textContent=data.filter(p=>p.days).length;$("fitStat").textContent=data.filter(p=>p.cabinet==="good").length;
