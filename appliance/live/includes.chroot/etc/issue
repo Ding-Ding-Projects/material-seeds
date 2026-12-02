@@ -1,2 +1,0 @@
-Material Seeds appliance. Find its DHCP address in the router or hypervisor, then open http://<appliance-IP>:8080.
-

@@ -1,5 +1,0 @@
-{
-  "storage-driver": "vfs",
-  "log-driver": "local",
-  "log-opts": {"max-size": "5m", "max-file": "2"}
-}

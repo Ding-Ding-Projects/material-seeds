@@ -1,5 +1,0 @@
-#!/bin/sh
-set -eu
-systemctl enable systemd-networkd.service material-seeds.service
-systemctl disable apt-daily.timer apt-daily-upgrade.timer
-passwd --lock root
