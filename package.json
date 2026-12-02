@@ -1,0 +1,1 @@
+{"name":"material-seeds","private":true,"type":"module","scripts":{"test":"node --test","refresh":"python3 scripts/catalog.py","preview":"python3 -m http.server 8080 --directory site"}}
