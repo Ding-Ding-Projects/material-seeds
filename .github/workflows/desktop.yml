@@ -1,0 +1,45 @@
+name: Windows portable desktop
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    branches: [main]
+    paths: ['desktop/**', 'site/**', '.github/workflows/desktop.yml']
+permissions:
+  contents: read
+jobs:
+  windows-portable:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run package:win
+      - name: Launch the actual portable executable
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path 'dist/Material-seeds-Windows-x64.exe'
+          $receipt = Join-Path $env:RUNNER_TEMP 'material-seeds-smoke.json'
+          Remove-Item $receipt -ErrorAction SilentlyContinue
+          $env:MATERIAL_SEEDS_SMOKE_RECEIPT = $receipt
+          $process = Start-Process -FilePath $exe -ArgumentList '--smoke-test' -PassThru
+          if (!$process.WaitForExit(120000)) { $process.Kill(); throw 'Portable application smoke test timed out.' }
+          for ($i = 0; $i -lt 20 -and !(Test-Path $receipt); $i++) { Start-Sleep -Seconds 1 }
+          if ($process.ExitCode -ne 0 -or !(Test-Path $receipt)) { throw "Portable application did not return a smoke receipt; exit $($process.ExitCode)." }
+          $result = Get-Content -Raw $receipt | ConvertFrom-Json
+          if ($result.records -lt 400 -or !$result.hasMerchantLink -or !$result.guide -or !$result.nodeFree) { throw 'Smoke receipt failed.' }
+          Get-Content $receipt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: material-seeds-windows-x64
+          path: desktop/dist/Material-seeds-Windows-x64.exe
+          if-no-files-found: error

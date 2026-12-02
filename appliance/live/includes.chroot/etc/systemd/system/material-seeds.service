@@ -1,0 +1,19 @@
+[Unit]
+Description=Material Seeds catalog
+Requires=docker.service
+After=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+Restart=on-failure
+RestartSec=6s
+TimeoutStartSec=180s
+TimeoutStopSec=40s
+ExecStartPre=/usr/bin/docker load --input /usr/share/material-seeds/material-seeds-image.tar
+ExecStartPre=-/usr/bin/docker rm --force material-seeds
+ExecStart=/usr/bin/docker run --pull never --rm --name material-seeds --publish 8080:8080 --security-opt no-new-privileges --cap-drop ALL --pids-limit 64 --read-only --tmpfs /tmp:rw,nosuid,nodev,noexec,mode=1777,size=16m material-seeds:appliance
+ExecStop=-/usr/bin/docker stop --time 20 material-seeds
+
+[Install]
+WantedBy=multi-user.target

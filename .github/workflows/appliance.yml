@@ -1,0 +1,63 @@
+name: Build Linux appliance
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    branches: [main]
+    paths:
+      - appliance/**
+      - site/**
+      - Dockerfile
+      - .dockerignore
+      - .github/workflows/appliance.yml
+permissions:
+  contents: read
+concurrency:
+  group: material-seeds-appliance-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check catalog and appliance configuration
+        run: |
+          node --test
+          for script in appliance/configure.sh appliance/verify.sh appliance/live/hooks/live/*.hook.chroot; do sh -n "$script"; done
+      - name: Prepare offline catalog container
+        run: |
+          mkdir -p "$RUNNER_TEMP/appliance-asset" "$RUNNER_TEMP/appliance-build" "$RUNNER_TEMP/appliance-output"
+          docker build --platform linux/amd64 -t material-seeds:appliance .
+          docker image save -o "$RUNNER_TEMP/appliance-asset/material-seeds-image.tar" material-seeds:appliance
+      - name: Smoke test hardened catalog container
+        run: |
+          docker run -d --pull never --rm --name appliance-smoke --publish 127.0.0.1:8080:8080 --security-opt no-new-privileges --cap-drop ALL --pids-limit 64 --read-only --tmpfs /tmp:rw,nosuid,nodev,noexec,mode=1777,size=16m material-seeds:appliance
+          trap 'docker logs appliance-smoke 2>/dev/null || true; docker rm --force appliance-smoke >/dev/null 2>&1 || true' EXIT
+          curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 1 --max-time 3 http://127.0.0.1:8080/catalog.json -o "$RUNNER_TEMP/test-catalog.json"
+          cmp site/catalog.json "$RUNNER_TEMP/test-catalog.json"
+      - name: Build Debian live appliance and inspect the image
+        run: |
+          docker build -f appliance/builder.Dockerfile -t material-seeds-appliance-builder .
+          docker run --privileged --rm \
+            --volume "$GITHUB_WORKSPACE:/source:ro" \
+            --volume "$RUNNER_TEMP/appliance-asset:/asset:ro" \
+            --volume "$RUNNER_TEMP/appliance-build:/work" \
+            --volume "$RUNNER_TEMP/appliance-output:/out" \
+            material-seeds-appliance-builder sh -ec '
+              /source/appliance/configure.sh /work
+              iso=$(find /work -maxdepth 1 -name "*.iso" -type f -print -quit)
+              test -n "$iso"
+              /source/appliance/verify.sh "$iso" /asset/material-seeds-image.tar
+              test "$(stat -c %s "$iso")" -lt 2147483648
+              cp "$iso" /out/material-seeds-appliance-amd64.iso
+              cd /out
+              sha256sum material-seeds-appliance-amd64.iso > material-seeds-appliance-amd64.sha256
+              chmod a+r material-seeds-appliance-amd64.iso material-seeds-appliance-amd64.sha256
+            '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Material-seeds-Linux-appliance-amd64
+          path: ${{ runner.temp }}/appliance-output
+          if-no-files-found: error
+          compression-level: 0
