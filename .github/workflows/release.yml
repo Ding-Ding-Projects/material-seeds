@@ -1,12 +1,11 @@
 name: Publish verified distribution
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/release.yml
 permissions:
   contents: read
+concurrency:
+  group: material-seeds-release
+  cancel-in-progress: false
 jobs:
   docker:
     uses: ./.github/workflows/docker.yml
@@ -16,8 +15,33 @@ jobs:
     uses: ./.github/workflows/appliance.yml
   deployment-assistant:
     uses: ./.github/workflows/deployment-assistant.yml
+  registry:
+    needs: [docker]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: material-seeds-docker-amd64
+          path: image
+      - name: Publish and read back the container manifest
+        env:
+          IMAGE_TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:v0.1.${GITHUB_RUN_NUMBER}"
+          docker load --input image/material-seeds-docker-amd64.tar.gz
+          locked="$(docker image inspect material-seeds:portable --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}')"
+          test "$locked" = "$GITHUB_SHA"
+          printf '%s' "$IMAGE_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          docker tag material-seeds:portable "$image"
+          docker push "$image"
+          docker manifest inspect "$image" >/dev/null
   release:
-    needs: [docker, desktop, appliance, deployment-assistant]
+    needs: [docker, desktop, appliance, deployment-assistant, registry]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -53,4 +77,5 @@ jobs:
           NOTES
           gh release create "$tag" release/* --target "$GITHUB_SHA" --title "Material Seeds $tag" --notes-file /tmp/material-seeds-release-notes
           test "$(gh release view "$tag" --json isDraft,isPrerelease,assets --jq '.isDraft == false and .isPrerelease == false and (.assets | length) == 8')" = true
+          test "$(git ls-remote origin "refs/tags/$tag" | cut -f1)" = "$GITHUB_SHA"
           gh release view "$tag" --json url,assets --jq '.url, (.assets[].name)'
