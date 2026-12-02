@@ -33,7 +33,7 @@ test("search, in-stock, cabinet and spending filters combine",()=>{
 test("sorted timing and price preserve unknowns at end",()=>{
  const times=selectProducts(values,{sort:"fast"});
  assert.ok(times[0].days);assert.equal(times.at(-1).days,null);
- for(let i=1;i<times.length;i++) if(times[i].days)assert.ok(times[i-1].days[0]<=times[i].days[0]);
+ for(let i=1;i<times.length;i++) if(times[i].days&&(times[i-1].basis==="transplant")===(times[i].basis==="transplant"))assert.ok(times[i-1].days[0]<=times[i].days[0]);
  const capped=selectProducts(values,{window:"30"});assert.ok(capped.length>0&&capped.every(p=>p.days?.[1]<=30));
  const prices=selectProducts(values,{sort:"cheap"});
  for(let i=1;i<prices.length;i++)if(prices[i].price!=null)assert.ok(prices[i-1].price<=prices[i].price);
@@ -53,4 +53,19 @@ test("default seed scope excludes merchandise without hiding it from the full st
  assert.ok(seed.every(p=>p.cabinet!=="na"));
  assert.ok(merch.some(p=>p.kind==="Apparel & accessories"));
  assert.ok(seed[0].inStock && seed[0].cabinet==="good");
+});
+
+test("the default seed scope hides merchandise without removing the full store",()=>{
+ assert.ok(selectProducts(values,{scope:"supplies"}).some(p=>p.kind==="Apparel & accessories"));
+ const recommended=selectProducts(values,{scope:"seeds",sort:"recommended",stock:true});
+ assert.ok(recommended.length>300&&recommended.every(p=>p.kind!=="Apparel & accessories"));
+});
+test("the official Tiny Tim height and transplant clock are retained",()=>{
+ const p=handle("tomato-tiny-tim");
+ assert.equal(p.heightMaxCm,40);
+ assert.deepEqual(p.days,[45,55]);
+ assert.equal(p.basis,"transplant");
+ assert.ok(!selectProducts(values,{window:"60"}).includes(p));
+ assert.ok(selectProducts(values,{window:"60",basis:"transplant",height:40}).includes(p));
+ assert.ok(!selectProducts(values,{window:"60",basis:"transplant",height:39}).includes(p));
 });

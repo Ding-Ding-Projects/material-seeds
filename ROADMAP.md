@@ -1,15 +1,8 @@
-# Material Seeds delivery status
+# Delivery roadmap
 
-The catalog uses the same data and guide across the public web, Docker, Windows desktop, and appliance builds. Installation or LAN hosting on someone else's computer is not implied by a downloadable package.
-
-| Surface | Implementation and evidence |
-|---|---|
-| Public catalog | GitHub Pages, official merchant links, seed-first collections, layout selector and side-by-side comparisons. |
-| Docker web app | Dedicated build and HTTP smoke test; downloadable image; localhost by default. Personal LAN reachability must be checked on the selected host. |
-| Windows desktop | Dedicated Windows package workflow runs the portable executable against the bundled catalog. |
-| Linux appliance | Dedicated build and inspection of the amd64 BIOS/UEFI image and embedded container. A physical boot and LAN check are still required. |
-| Windows deployment assistant | Bundled source and local Docker instance management. Local installation remains user-controlled. |
-| Other deployment targets | Remote SSH, direct VirtualBox and VMware provisioning, removable-media flashing, and Raspberry Pi arm64 images are not available in this edition. None is presented as complete. |
-| Guide | Interactive website guidance and a phone-sized PDF generated from the same guide source; browser and standalone formats keep factual labels and limitations. |
-
-The full desktop feature suite and full localization are separate work. See [feature coverage](FEATURES.md).
+- Web catalog: seed-first explorer, cabinet filters, exact official product links and up to four-item comparison.
+- Docker web app: Compose source plus a CI-built, offline-loadable AMD64 image. Loopback is the default; deliberately opt into LAN exposure on a trusted network.
+- Windows catalog: portable x64 Electron package with no separate installer. Product images and merchant links still use the internet.
+- Linux appliance: Debian x86-64 BIOS/UEFI live ISO with the Docker image embedded. ISO contents and container are checked in CI. Real appliance boot and a second-device LAN check remain to be proved.
+- Windows deployment assistant: packaged source and integrity check, local Docker Desktop deployment, and only its own managed instances. LAN accessibility from a second device, SSH, VirtualBox/VMware automation, USB flashing, and Raspberry Pi builds/flashing are not implemented or certified.
+- Full localization, full RegexBuddy parity, and signing are not implemented. See the individual guides before using each package.

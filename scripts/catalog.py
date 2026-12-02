@@ -73,7 +73,7 @@ def details(markup):
 def timeline(value):
     if not value:
         return None
-    cleaned = re.sub(r"\s+(?:after|from)\s+(?:(?:an? |the )?(?:outdoor )?transplant\w*|direct sow\w*|sow\w*|planting|seeding)\b.*$", "", value, flags=re.I)
+    cleaned = re.sub(r"\s*\(?\s*(?:after|from)\s+(?:(?:an? |the )?(?:outdoor )?transplant\w*|direct sow\w*|sow\w*|planting|seeding)\b.*$", "", value, flags=re.I)
     m = re.fullmatch(r'(?:about |approx\.? |approximately )?(\d{1,3})(?:\s*(?:[-–—]|to)\s*(\d{1,3}))?\s*(\+)?\s*(?:days?)?\.?', cleaned.strip(), re.I)
     if not m:
         return None
@@ -93,6 +93,9 @@ def timing_basis(value):
 def max_height_cm(value):
     if not value or re.search(r"\+|more than|at least",value,re.I):
         return None
+    cm_match=re.search(r"(?:\d+(?:[.,]\d+)?\s*(?:-|–|to)\s*)?(\d+(?:[.,]\d+)?)\s*cm\b",value,re.I)
+    if cm_match:
+        return round(float(cm_match[1].replace(",", ".")),1)
     match=re.search(r'(?:\d+(?:[.,]\d+)?\s*(?:-|–|to)\s*)?(\d+(?:[.,]\d+)?)\s*(cm|inches|in\.|in\b|")',value,re.I)
     if not match:
         return None
