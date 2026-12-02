@@ -1,0 +1,26 @@
+name: Catalog checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm test
+      - run: node --check site/app.js && node --check site/regex-worker.js
+      - run: python3 -m py_compile scripts/catalog.py
+      - name: Build and smoke-test the Docker app
+        run: |
+          docker compose up -d --build
+          trap 'docker compose down' EXIT
+          curl --fail --retry 10 --retry-connrefused http://127.0.0.1:8080/ | grep -F 'Material Seeds'
+          curl --fail http://127.0.0.1:8080/catalog.json | python3 -c 'import json,sys; assert len(json.load(sys.stdin)["products"]) >= 400'
