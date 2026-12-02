@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Windows Deployment Assistant studio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.ms-board{--seed:#1f5c3e;--primary:var(--seed);--on-primary:#fff;--primary-container:color-mix(in oklab,var(--seed) 16%,white);--on-primary-container:color-mix(in oklab,var(--seed) 78%,black);--bg:#f4f7f2;--surface-1:#fff;--surface-2:#ecf2e8;--ink:#132018;--muted:#4b5e50;--line:#cedbce;--warn-bg:#fff0d6;--warn-ink:#6a3d00;--font:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,monospace;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font)}
+.ms-board.dark{--primary:color-mix(in oklab,var(--seed) 48%,white);--on-primary:#0b2416;--primary-container:color-mix(in oklab,var(--seed) 54%,black);--on-primary-container:#d5f4e0;--bg:#101713;--surface-1:#18211b;--surface-2:#202c24;--ink:#edf4ea;--muted:#b3c3b5;--line:#3a4c3f;--warn-bg:#4a2e05;--warn-ink:#ffd79e}
+.ms-board *{box-sizing:border-box}
+.ms-board.still *,.ms-board.still *::before,.ms-board.still *::after{animation:none!important;transition:none!important}
+.top{padding:14px 28px;background:var(--surface-1);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.shell{padding:24px 28px;display:grid;gap:18px}
+.stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.step{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-1);font-weight:700;font-size:13px}
+.step.done{background:var(--primary-container);color:var(--on-primary-container)}
+.step.on{border-color:var(--primary)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:22px;padding:20px;display:grid;gap:12px}
+.field{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-family:var(--mono);font-size:13px}
+.warn{padding:10px 12px;border-radius:12px;background:var(--warn-bg);color:var(--warn-ink);font-size:13px}
+.btn{display:inline-block;padding:9px 16px;border-radius:999px;font-weight:700;font-size:13px;border:1px solid var(--line);background:var(--surface-1)}
+.btn.pri{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+</style>
+</helmet>
+<div class="ms-board {{themeCls}} {{motionCls}} {{densityCls}}" style="--seed: {{accent}}; width: 1280px; min-height: 980px">
+  <header class="top">
+    <div><div style="font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--primary)">MATERIAL SEEDS / LOCAL DEPLOYMENT</div><strong style="font-size:20px">Deployment Assistant</strong></div>
+    <span class="btn" style="font-family:var(--mono)">Bundled commit: 30ea6af</span>
+  </header>
+  <main class="shell">
+    <div class="stepper"><div class="step done">1. Target ready</div><div class="step on">2. Configure &amp; preview</div><div class="step">3. Review &amp; deploy</div></div>
+    <div class="grid">
+      <div class="card">
+        <strong>2. Preview the deployment</strong>
+        <div class="field">Instance name: garden</div>
+        <div class="field">Host port: 8080</div>
+        <div class="warn">Loopback only (127.0.0.1) is active by default. LAN mode has no login—use it only on a trusted network.</div>
+        <div><span class="btn pri">Preview deployment plan</span></div>
+      </div>
+      <div class="card">
+        <strong>Managed deployments</strong>
+        <div class="field" style="font-family:var(--font)"><strong>garden · Port 8080</strong> · This PC only</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="btn pri">Open</span><span class="btn">Start</span><span class="btn">Stop</span><span class="btn">Restart</span><span class="btn">Logs</span><span class="btn">Status</span></div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1f5c3e","options":["#1f5c3e","#386636","#35589a","#8b4a14"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"density":{"editor":"enum","default":"comfortable","options":["comfortable","compact"],"section":"Layout"},"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      accent: this.props.accent ?? "#1f5c3e",
+      motionCls: (this.props.motion ?? true) ? "" : "still",
+      themeCls: (this.props.dark ?? false) ? "dark" : "",
+      densityCls: (this.props.density ?? "comfortable") === "compact" ? "compact" : ""
+    };
+  }
+}
+</script>
+</body>
+</html>

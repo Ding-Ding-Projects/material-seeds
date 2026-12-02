@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Approved plan receipt, verified URL, and logs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.ms-board{--seed:#1f5c3e;--primary:var(--seed);--on-primary:#fff;--primary-container:color-mix(in oklab,var(--seed) 16%,white);--on-primary-container:color-mix(in oklab,var(--seed) 78%,black);--bg:#f4f7f2;--surface-1:#fff;--surface-2:#ecf2e8;--ink:#132018;--muted:#4b5e50;--line:#cedbce;--font:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,monospace;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font)}
+.ms-board.dark{--primary:color-mix(in oklab,var(--seed) 48%,white);--on-primary:#0b2416;--primary-container:color-mix(in oklab,var(--seed) 54%,black);--on-primary-container:#d5f4e0;--bg:#101713;--surface-1:#18211b;--surface-2:#202c24;--ink:#edf4ea;--muted:#b3c3b5;--line:#3a4c3f}
+.ms-board *{box-sizing:border-box}
+.ms-board.still *,.ms-board.still *::before,.ms-board.still *::after{animation:none!important;transition:none!important}
+.wrap{padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:22px;padding:20px;display:grid;gap:12px}
+pre{margin:0;padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-family:var(--mono);font-size:12px;white-space:pre-wrap}
+.term{background:#101713;color:#d8edd9;border-color:#2f4334}
+.ok{padding:10px 12px;border-radius:12px;background:var(--primary-container);color:var(--on-primary-container);font-weight:700;font-size:13px}
+.btn{display:inline-block;padding:9px 16px;border-radius:999px;font-weight:700;font-size:13px;background:var(--primary);color:var(--on-primary)}
+</style>
+</helmet>
+<div class="ms-board {{themeCls}} {{motionCls}} {{densityCls}}" style="--seed: {{accent}}; width: 1280px; min-height: 900px">
+  <div class="wrap">
+    <section class="card">
+      <strong>3. Review and deploy · Approval valid 5 min</strong>
+      <pre>Instance: garden
+Binding: This PC only · TCP 8080
+Source commit: 30ea6af36b3a1d2ab33a5fdb4e92d40c63657371
+Archive SHA-256: verified</pre>
+      <div><span class="btn">Deploy this plan</span></div>
+    </section>
+    <section class="card">
+      <strong>Verified URL &amp; Instance Logs</strong>
+      <div class="ok">Verified 480 listings at http://127.0.0.1:8080/</div>
+      <pre class="term">material-seeds-garden | nginx ready on port 8080
+material-seeds-garden | GET /catalog.json 200 OK</pre>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1f5c3e","options":["#1f5c3e","#386636","#35589a","#8b4a14"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"density":{"editor":"enum","default":"comfortable","options":["comfortable","compact"],"section":"Layout"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      accent: this.props.accent ?? "#1f5c3e",
+      motionCls: (this.props.motion ?? true) ? "" : "still",
+      themeCls: (this.props.dark ?? false) ? "dark" : "",
+      densityCls: (this.props.density ?? "comfortable") === "compact" ? "compact" : ""
+    };
+  }
+}
+</script>
+</body>
+</html>

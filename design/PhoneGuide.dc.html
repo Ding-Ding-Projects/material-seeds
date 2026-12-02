@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile growing guide at 360 px</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.ms-board{--seed:#1f5c3e;--primary:var(--seed);--on-primary:#fff;--bg:#f6f8f3;--surface-1:#fff;--surface-2:#eef3e9;--ink:#132018;--muted:#4b5e50;--line:#cfdcd0;--font:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font)}
+.ms-board.dark{--primary:color-mix(in oklab,var(--seed) 48%,white);--on-primary:#0d2116;--bg:#101713;--surface-1:#18211b;--surface-2:#1f2b23;--ink:#edf4ea;--muted:#b4c4b6;--line:#3a4c3f}
+.ms-board *{box-sizing:border-box}
+.ms-board.still *,.ms-board.still *::before,.ms-board.still *::after{animation:none!important;transition:none!important}
+.wrap{padding:14px 12px;display:grid;gap:12px}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:8px}
+</style>
+</helmet>
+<div class="ms-board {{themeCls}} {{motionCls}} {{densityCls}}" style="--seed: {{accent}}; width: 360px; min-height: 1200px">
+  <div class="wrap">
+    <strong>Growing Guide · 360 px</strong>
+    <div class="card" style="background:var(--surface-2)"><h1 style="margin:0;font-size:28px">Plan what to grow</h1><p style="margin:0;color:var(--muted);font-size:13px">Cabinet suitability and published growing timelines.</p></div>
+    <div class="card"><strong>Good candidate</strong><span style="color:var(--muted);font-size:13px">Compact greens &amp; herbs suited to indoor shelves.</span></div>
+    <div class="card"><strong>▾ Find a crop that fits my cabinet</strong></div>
+    <div class="card"><strong>▸ Compare days without mixing up milestones</strong></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1f5c3e","options":["#1f5c3e","#386636","#35589a","#8b4a14"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"density":{"editor":"enum","default":"comfortable","options":["comfortable","compact"],"section":"Layout"},"$preview":{"width":360,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      accent: this.props.accent ?? "#1f5c3e",
+      motionCls: (this.props.motion ?? true) ? "" : "still",
+      themeCls: (this.props.dark ?? false) ? "dark" : "",
+      densityCls: (this.props.density ?? "comfortable") === "compact" ? "compact" : ""
+    };
+  }
+}
+</script>
+</body>
+</html>

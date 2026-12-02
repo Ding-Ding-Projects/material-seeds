@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Product details, settings, and empty or error states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.ms-board{--seed:#1f5c3e;--primary:var(--seed);--on-primary:#fff;--primary-container:color-mix(in oklab,var(--seed) 16%,white);--on-primary-container:color-mix(in oklab,var(--seed) 78%,black);--bg:#f6f8f3;--surface-1:#fff;--surface-2:#eef3e9;--ink:#132018;--muted:#4b5e50;--line:#cfdcd0;--font:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font)}
+.ms-board.dark{--primary:color-mix(in oklab,var(--seed) 48%,white);--on-primary:#0d2116;--primary-container:color-mix(in oklab,var(--seed) 54%,black);--on-primary-container:#daf4e4;--bg:#101713;--surface-1:#18211b;--surface-2:#1f2b23;--ink:#edf4ea;--muted:#b4c4b6;--line:#3a4c3f}
+.ms-board *{box-sizing:border-box}
+.ms-board.still *,.ms-board.still *::before,.ms-board.still *::after{animation:none!important;transition:none!important}
+.wrap{padding:34px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.panel{background:var(--surface-1);border:1px solid var(--line);border-radius:26px;padding:24px;display:grid;gap:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:13px}
+.btn{display:inline-block;padding:9px 18px;border-radius:999px;font-weight:700;font-size:13px;border:1px solid var(--line);background:var(--surface-1)}
+.btn.pri{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+</style>
+</helmet>
+<div class="ms-board {{themeCls}} {{motionCls}} {{densityCls}}" style="--seed: {{accent}}; width: 1440px; min-height: 960px">
+  <div class="wrap">
+    <section class="panel">
+      <h2>Radish German Giant · Details</h2>
+      <div class="grid">
+        <div class="tile">Price: <strong>$3.29 CAD</strong></div>
+        <div class="tile">Maturity: <strong>29 days</strong></div>
+        <div class="tile">Germination: <strong>4–7 days</strong></div>
+        <div class="tile">Height: <strong>15–20 cm</strong></div>
+      </div>
+      <div class="tile"><strong>Indoor cabinet:</strong> Possible with care · Compact foliage, requires deeper root pot and bright light.</div>
+      <div><span class="btn pri">View at McKenzie</span></div>
+    </section>
+    <section class="panel">
+      <h2>Browse settings</h2>
+      <div class="grid">
+        <div class="tile">Appearance: <strong>Use device setting / Light / Dark</strong></div>
+        <div class="tile">Accent palette: <strong>Forest Emerald / Sage / Slate / Harvest</strong></div>
+        <div class="tile">Compact cards: <strong>Off</strong></div>
+        <div class="tile">Reduce animations: <strong>Off</strong></div>
+      </div>
+      <div class="tile" style="margin-top:8px"><strong>Empty &amp; Error Recovery:</strong> Clear filters CTA on empty results; independent Retry catalog action if snapshot fetch fails.</div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1f5c3e","options":["#1f5c3e","#386636","#35589a","#8b4a14"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"density":{"editor":"enum","default":"comfortable","options":["comfortable","compact"],"section":"Layout"},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      accent: this.props.accent ?? "#1f5c3e",
+      motionCls: (this.props.motion ?? true) ? "" : "still",
+      themeCls: (this.props.dark ?? false) ? "dark" : "",
+      densityCls: (this.props.density ?? "comfortable") === "compact" ? "compact" : ""
+    };
+  }
+}
+</script>
+</body>
+</html>

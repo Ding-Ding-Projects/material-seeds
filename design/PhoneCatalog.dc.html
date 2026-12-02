@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile catalog explorer at 360 px</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.ms-board{--seed:#1f5c3e;--primary:var(--seed);--on-primary:#fff;--primary-container:color-mix(in oklab,var(--seed) 16%,white);--on-primary-container:color-mix(in oklab,var(--seed) 78%,black);--bg:#f6f8f3;--surface-1:#fff;--surface-2:#eef3e9;--ink:#132018;--muted:#4b5e50;--line:#cfdcd0;--font:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font)}
+.ms-board.dark{--primary:color-mix(in oklab,var(--seed) 48%,white);--on-primary:#0d2116;--primary-container:color-mix(in oklab,var(--seed) 54%,black);--on-primary-container:#daf4e4;--bg:#101713;--surface-1:#18211b;--surface-2:#1f2b23;--ink:#edf4ea;--muted:#b4c4b6;--line:#3a4c3f}
+.ms-board *{box-sizing:border-box}
+.ms-board.still *,.ms-board.still *::before,.ms-board.still *::after{animation:none!important;transition:none!important}
+.wrap{padding:14px 12px;display:grid;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.hero{background:var(--surface-2);border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;border:1px solid var(--line);background:var(--surface-1)}
+.btn.pri{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:20px;padding:14px;display:grid;gap:10px}
+</style>
+</helmet>
+<div class="ms-board {{themeCls}} {{motionCls}} {{densityCls}}" style="--seed: {{accent}}; width: 360px; min-height: 1520px">
+  <div class="wrap">
+    <header class="top"><strong>Material Seeds</strong><span class="btn">Theme: Auto</span></header>
+    <section class="hero">
+      <div style="font-size:11px;font-weight:800;color:var(--primary)">THE MCKENZIE SEED INDEX</div>
+      <h1 style="margin:0;font-size:32px;line-height:1">Grow something worth picking.</h1>
+      <span class="btn pri">Browse seeds</span>
+    </section>
+    <div style="display:flex;gap:6px;overflow:hidden"><span class="btn pri">Seeds</span><span class="btn">Vegetables</span><span class="btn">Herbs</span></div>
+    <span class="btn">Filters (2)</span>
+    <article class="card">
+      <strong>Lettuce Buttercrunch</strong>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted)"><span>Harvest: 65 days</span><strong>$3.49 CAD</strong></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><span class="btn">Details</span><span class="btn">Compare</span><span class="btn pri">Buy</span></div>
+    </article>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1f5c3e","options":["#1f5c3e","#386636","#35589a","#8b4a14"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"density":{"editor":"enum","default":"comfortable","options":["comfortable","compact"],"section":"Layout"},"$preview":{"width":360,"height":1520}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      accent: this.props.accent ?? "#1f5c3e",
+      motionCls: (this.props.motion ?? true) ? "" : "still",
+      themeCls: (this.props.dark ?? false) ? "dark" : "",
+      densityCls: (this.props.density ?? "comfortable") === "compact" ? "compact" : ""
+    };
+  }
+}
+</script>
+</body>
+</html>

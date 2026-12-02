@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="15" fill="#274d37"/><path fill="none" stroke="#dbe9bb" stroke-width="2.4" stroke-linecap="round" d="M24 35V22m0 4c-9 0-13-5-13-11 8 0 13 4 13 11Zm0-3c0-7 4-12 13-13 0 7-4 12-13 13ZM17 36h14"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2c7a51"/>
+      <stop offset="1" stop-color="#17442d"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e5f7c6"/>
+      <stop offset="1" stop-color="#9be09e"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="14" fill="url(#bg)"/>
+  <circle cx="35" cy="13" r="6" fill="#d9f2b4" opacity=".16"/>
+  <path fill="none" stroke="#e5f7c6" stroke-width="2.4" stroke-linecap="round" d="M24 36V20M16.5 36.5h15"/>
+  <path fill="url(#leaf)" d="M24 24c-8.2 0-12.5-4.4-12.5-10.5 7.4 0 12.5 4 12.5 10.5Z"/>
+  <path fill="#bfe9b8" d="M24 21.5c0-6.8 4.6-11.5 12.5-12 0 6.5-4.4 11.5-12.5 12Z"/>
+</svg>

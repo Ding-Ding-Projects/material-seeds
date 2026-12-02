@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Growing guide and cabinet suitability matrix</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.ms-board{--seed:#1f5c3e;--primary:var(--seed);--on-primary:#fff;--primary-container:color-mix(in oklab,var(--seed) 16%,white);--on-primary-container:color-mix(in oklab,var(--seed) 78%,black);--bg:#f6f8f3;--surface-1:#fff;--surface-2:#eef3e9;--ink:#132018;--muted:#4b5e50;--line:#cfdcd0;--good-bg:#dff2e4;--good-ink:#134a2b;--warn-bg:#fff0d6;--warn-ink:#6a3d00;--bad-bg:#fde6e3;--bad-ink:#7d1e18;--font:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font)}
+.ms-board.dark{--primary:color-mix(in oklab,var(--seed) 48%,white);--on-primary:#0d2116;--primary-container:color-mix(in oklab,var(--seed) 54%,black);--on-primary-container:#daf4e4;--bg:#101713;--surface-1:#18211b;--surface-2:#1f2b23;--ink:#edf4ea;--muted:#b4c4b6;--line:#3a4c3f;--good-bg:#1b432b;--good-ink:#c2f0ce;--warn-bg:#4a2e05;--warn-ink:#ffd79e;--bad-bg:#581a17;--bad-ink:#ffd5d0}
+.ms-board *{box-sizing:border-box}
+.ms-board.still *,.ms-board.still *::before,.ms-board.still *::after{animation:none!important;transition:none!important}
+.wrap{padding:32px;display:grid;gap:18px}
+.hero{background:linear-gradient(135deg,var(--surface-2),color-mix(in oklab,var(--primary-container) 50%,var(--surface-1)));border:1px solid var(--line);border-radius:28px;padding:28px 32px;display:grid;gap:10px}
+.matrix{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:8px}
+.chip{display:inline-block;width:fit-content;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.good{background:var(--good-bg);color:var(--good-ink)}.warn{background:var(--warn-bg);color:var(--warn-ink)}.bad{background:var(--bad-bg);color:var(--bad-ink)}.unk{background:var(--surface-2);color:var(--muted)}
+.acc{background:var(--surface-1);border:1px solid var(--line);border-radius:20px;padding:16px 20px;font-weight:700}
+</style>
+</helmet>
+<div class="ms-board {{themeCls}} {{motionCls}} {{densityCls}}" style="--seed: {{accent}}; width: 1440px; min-height: 1080px">
+  <div class="wrap">
+    <section class="hero">
+      <div style="font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--primary)">START HERE</div>
+      <h1 style="margin:0;font-size:44px;letter-spacing:-.04em">Plan what to grow</h1>
+      <p style="margin:0;color:var(--muted)">Find crops you can buy directly from McKenzie Seeds and understand published timings and indoor cabinet estimates.</p>
+    </section>
+    <section class="matrix">
+      <article class="card"><span class="chip good">Good candidate</span><p style="margin:0;color:var(--muted);font-size:13px">Compact greens and herbs suited to indoor shelf clearance.</p></article>
+      <article class="card"><span class="chip warn">Possible with care</span><p style="margin:0;color:var(--muted);font-size:13px">Workable indoors with deeper pots, pruning, or strong canopy light.</p></article>
+      <article class="card"><span class="chip bad">Usually a stretch</span><p style="margin:0;color:var(--muted);font-size:13px">Tall vines or long outdoor seasons beyond compact cabinets.</p></article>
+      <article class="card"><span class="chip unk">Not enough info</span><p style="margin:0;color:var(--muted);font-size:13px">Specs omit height or light details; verify on merchant page.</p></article>
+    </section>
+    <div class="acc">▾ Browse seeds first, or see the full store</div>
+    <div class="acc">▸ Find a crop that fits my cabinet</div>
+    <div class="acc">▸ Compare days without mixing up milestones</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1f5c3e","options":["#1f5c3e","#386636","#35589a","#8b4a14"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"density":{"editor":"enum","default":"comfortable","options":["comfortable","compact"],"section":"Layout"},"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      accent: this.props.accent ?? "#1f5c3e",
+      motionCls: (this.props.motion ?? true) ? "" : "still",
+      themeCls: (this.props.dark ?? false) ? "dark" : "",
+      densityCls: (this.props.density ?? "comfortable") === "compact" ? "compact" : ""
+    };
+  }
+}
+</script>
+</body>
+</html>

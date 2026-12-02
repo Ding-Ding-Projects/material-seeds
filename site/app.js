@@ -5,14 +5,14 @@ const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fa
 const write=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v));}catch{}};
 const safeImage=s=>{try{const u=new URL(s);if(u.protocol!=="https:"||!["cdn.shopify.com","mckenzieseeds.com"].includes(u.hostname))return "";u.searchParams.set("width","440");return u.href;}catch{return "";}};
 const tabSeed="material-seeds-";
-const defaults={theme:"system",perPage:24,compact:false,layout:"grid"};
+const defaults={theme:"system",accent:"emerald",perPage:24,compact:false,reduceMotion:false,layout:"grid"};
 let settings={...defaults,...read(tabSeed+"settings",{})};
 let saved=new Set(read(tabSeed+"saved",[]));
 let compare=new Set();
 let data=[],byHandle=new Map(),selected=[],page=1,view="browse",scope="seeds",regex=null,regexQuery="",ready=false,toastTimer=0;
 const showToast=message=>{clearTimeout(toastTimer);$("toast").textContent=message;$("toast").hidden=false;toastTimer=setTimeout(()=>$("toast").hidden=true,2300);};
 const fitHTML=p=>'<span class="chip '+escape(p.cabinet)+'">'+escape(fitLabels[p.cabinet])+'</span>';
-const picture=p=>{const img=safeImage(p.image);return img?'<img loading="lazy" decoding="async" width="400" height="400" src="'+escape(img)+'" alt="'+escape(p.name)+'">':'<img class="placeholder" width="53" height="53" src="./sprout.svg" alt="">';};
+const picture=p=>{const img=safeImage(p.image);return img?'<img loading="lazy" decoding="async" width="400" height="400" src="'+escape(img)+'" alt="'+escape(p.name)+'">':'<img class="placeholder" width="58" height="58" src="./sprout.svg" alt="">';};
 const basisLabel=p=>({sowing:"After sowing",transplant:"After transplant",unspecified:"Start not specified"}[p.basis]??"Not listed");
 const toggled=p=>saved.has(p.handle);
 const shortTiming=p=>p.metric ? p.details[p.metric] : "Not listed";
@@ -27,18 +27,30 @@ const cards=p=>`<article class="card">
       <span><small>${escape(p.metric?metricLabels[p.metric]:"Growing time")}</small><strong>${escape(shortTiming(p))}</strong></span>
       <span><small>Listed height</small><strong>${escape(p.height||"Not listed")}</strong></span>
     </div>
-    <div class="card-meta">${p.cabinet==="na"?"":fitHTML(p)}</div>
-    <div class="card-money">${escape(formatPrice(p))} <small>CAD</small></div>
+    <div class="card-meta">${p.cabinet==="na"?"":fitHTML(p)}<div class="card-money">${escape(formatPrice(p))} <small>CAD</small></div></div>
     <div class="card-actions">
       <button type="button" class="outline" data-details="${escape(p.handle)}">Details</button>
       <button type="button" class="compare-toggle" aria-pressed="${compare.has(p.handle)}" aria-label="Compare ${escape(p.name)}" data-compare="${escape(p.handle)}">${compare.has(p.handle)?"Added":"Compare"}</button>
       <a class="primary" href="${escape(productURL(p))}">McKenzie</a>
     </div>
   </div></article>`;
+
 function setScope(next){
   scope=next;
   for(const b of document.querySelectorAll("[data-scope]"))b.setAttribute("aria-pressed",String(b.dataset.scope===scope));
 }
+
+function updateActiveFilterCount(){
+  const badge=$("activeFilterCount");
+  if(!badge)return;
+  let active=0;
+  for(const id of ["kind","cabinet","sun","window","basis","height","budget"]) if($(id).value.trim()) active++;
+  if(!$("stock").checked) active++;
+  if(regex) active++;
+  badge.textContent=String(active);
+  badge.hidden=active===0;
+}
+
 function showCompareDock(){
   const list=[...compare].map(h=>byHandle.get(h)).filter(Boolean);
   $("compareDock").hidden=list.length===0;
@@ -46,6 +58,7 @@ function showCompareDock(){
   $("compareNames").textContent=list.map(p=>p.name).join(" · ");
   $("openCompare").disabled=list.length<2;
 }
+
 function showComparison(){
   const list=[...compare].map(h=>byHandle.get(h)).filter(Boolean);
   if(list.length<2)return;
@@ -66,6 +79,7 @@ function showComparison(){
   $("compareBody").innerHTML='<p>Official growing milestones are not indoor guarantees. The cabinet column is a separate estimate.</p><div class="compare-scroll" tabindex="0" aria-label="Scrollable comparison"><table class="compare-grid"><thead><tr><th scope="col">Specification</th>'+head+'</tr></thead><tbody>'+body+links+'</tbody></table></div>';
   $("compareDialog").showModal();
 }
+
 function updateCount(){
   const budget=$("budget").value;
   const h=$("height").value.trim();
@@ -74,10 +88,12 @@ function updateCount(){
   $("savedCount").textContent=saved.size;
   $("count").textContent=selected.length?((info.start+1)+"–"+info.end+" of "+selected.length+" products"):"No matching products";
   $("export").disabled=!selected.length;
+  updateActiveFilterCount();
   showCompareDock();
   $("cards").innerHTML=selected.length?selected.slice(info.start,info.end).map(cards).join(""):'<div class="empty"><h3>'+ (view==="saved"&&!saved.size?"No saved products yet":"No matches for these filters") +'</h3><p>'+ (view==="saved"&&!saved.size?"Tap the star on any product to keep it here.":"Try a wider search, a higher price cap, or turn off In stock only.") +'</p><button type="button" class="outline" data-clear>Clear filters</button></div>';
   $("pages").innerHTML=info.pages>1?'<button type="button" class="outline" data-page="'+(page-1)+'" '+(page===1?"disabled":"")+'>Previous</button><span>Page '+page+' of '+info.pages+'</span><button type="button" class="outline" data-page="'+(page+1)+'" '+(page===info.pages?"disabled":"")+'>Next</button>':"";
 }
+
 function refresh(){page=1;if(ready)updateCount();}
 function reset(){
   for(const id of ["search","kind","cabinet","sun","window","basis","height","budget"]) $(id).value="";
@@ -92,16 +108,26 @@ function showView(next){
   reset();
   $("catalog").scrollIntoView({block:"start"});
 }
+
 function updateSettings(){
   if(settings.theme==="system") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme=settings.theme;
+  if(settings.accent && settings.accent!=="emerald") document.documentElement.dataset.accent=settings.accent;
+  else delete document.documentElement.dataset.accent;
+  if(settings.reduceMotion) document.documentElement.dataset.motion="reduced";
+  else delete document.documentElement.dataset.motion;
   document.body.classList.toggle("compact",settings.compact);
   $("cards").classList.toggle("list-view",settings.layout==="list");
   $("gridView").setAttribute("aria-pressed",String(settings.layout!=="list"));
   $("tableView").setAttribute("aria-pressed",String(settings.layout==="list"));
-  $("theme").value=settings.theme;$("perPage").value=settings.perPage;$("compact").checked=settings.compact;
+  $("theme").value=settings.theme;
+  if($("accent")) $("accent").value=settings.accent||"emerald";
+  if($("reduceMotion")) $("reduceMotion").checked=Boolean(settings.reduceMotion);
+  if($("themeQuick")) $("themeQuick").textContent="Theme: "+({system:"Auto",light:"Light",dark:"Dark"}[settings.theme]||"Auto");
+  $("perPage").value=settings.perPage;$("compact").checked=settings.compact;
   write(tabSeed+"settings",settings);refresh();
 }
+
 function showProduct(p){
   const pairs=[["Price",formatPrice(p)+" CAD"],["Availability",p.inStock?"In stock in catalog":"Out of stock in catalog"],
     ...Object.entries(p.details).map(([k,v])=>[metricLabels[k]||k,v]),
@@ -110,14 +136,23 @@ function showProduct(p){
   $("detailTitle").textContent=p.name;
   const variantText=p.variants.length?'<h3>Variants</h3><ul>'+p.variants.map(v=>"<li>"+escape(v.name)+": "+escape(formatPrice({price:v.cents}))+" CAD · "+(v.available?"In stock":"Out of stock")+"</li>").join("")+'</ul>':"";
   const sourceTime=p.specStatus==="retained"?"Growing specifications are from a prior snapshot.":p.specStatus==="unavailable"?"The product’s growing specifications could not be read in the latest refresh.":"Growing times are the merchant’s published milestones, not cabinet guarantees.";
-  $("detailBody").innerHTML=(img?'<img class="detail-figure" src="'+escape(img)+'" alt="'+escape(p.name)+'">':"")+'<dl class="detail-grid">'+pairs.map(([k,v])=>"<div><dt>"+escape(k)+"</dt><dd>"+escape(v)+"</dd></div>").join("")+'</dl><h3>Indoor cabinet</h3><p><strong>'+escape(fitLabels[p.cabinet])+'</strong> · '+escape(p.why)+'</p>'+variantText+'<p>'+sourceTime+'</p><a class="primary" href="'+escape(productURL(p))+'">View at McKenzie</a>';
+  $("detailBody").innerHTML=(img?'<img class="detail-figure" src="'+escape(img)+'" alt="'+escape(p.name)+'">':"")+'<dl class="detail-grid">'+pairs.map(([k,v])=>"<div><dt>"+escape(k)+"</dt><dd>"+escape(v)+"</dd></div>").join("")+'</dl><h3>Indoor cabinet</h3><p><strong>'+escape(fitLabels[p.cabinet])+'</strong> · '+escape(p.why)+'</p>'+variantText+'<p>'+sourceTime+'</p><div class="dialog-actions"><a class="primary" href="'+escape(productURL(p))+'">View at McKenzie</a></div>';
   $("detailsDialog").showModal();
 }
+
+function syncFlagPills(){
+  const current=new Set($("flags").value.trim().split(""));
+  for(const b of document.querySelectorAll("#regexFlagPills [data-flag]")){
+    b.setAttribute("aria-pressed",String(current.has(b.dataset.flag)));
+  }
+}
+
 let currentWorker=null;
 function runRegex(apply){
   if(!ready) return;
   const pattern=$("pattern").value,flags=$("flags").value.trim();
   if(currentWorker){currentWorker.terminate();currentWorker=null;}
+  if($("regexPreview")) $("regexPreview").hidden=true;
   if(!pattern){$("regexMessage").textContent="Enter a pattern.";return;}
   if(pattern.length>220||!/^[imsu]*$/.test(flags)||new Set(flags).size!==flags.length){$("regexMessage").textContent="Use up to 220 characters and unique flags from i, m, s and u.";return;}
   $("regexMessage").textContent="Checking the catalog…";
@@ -133,10 +168,15 @@ function runRegex(apply){
     if(!settle())return;
     if(res.error){$("regexMessage").textContent=res.error;return;}
     $("regexMessage").textContent=res.ids.length+" catalog matches";
+    if($("regexPreview")){
+      const sample=res.ids.slice(0,4).map(h=>byHandle.get(h)?.name).filter(Boolean);
+      if(sample.length){$("regexPreview").textContent="Sample matches: "+sample.join(" · ");$("regexPreview").hidden=false;}
+    }
     if(apply){regex=new Set(res.ids);regexQuery="/"+pattern+"/"+flags;$("regexActive").querySelector("span").textContent="Regex filter: "+regexQuery;$("regexActive").hidden=false;$("regexDialog").close();refresh();}
   };
   worker.postMessage({pattern,flags,rows:data.map(p=>[p.handle,keywords(p).slice(0,500)])});
 }
+
 const guide=[
  ["Find a crop", "Search by variety or category, or open the adjacent Regex builder to test a custom match.", "Try radish",()=>{$("search").value="radish";refresh();}],
  ["Make cabinet room", "Start with crops rated Good candidate. Use listed height for pot and lamp clearance, and remember that a pea needs far more vertical room for pods than for shoots.", "Show cabinet picks",()=>{$("cabinet").value="good";refresh();}],
@@ -144,18 +184,26 @@ const guide=[
 let guideIndex=Math.max(0,Math.min(2,Number(read(tabSeed+"guide",0))||0));
 function showGuideStep(){
   const [title,desc,action]=guide[guideIndex];
-  $("guideStep").innerHTML='<p>Step '+(guideIndex+1)+' of '+guide.length+'</p><h3>'+title+'</h3><p>'+desc+'</p><button type="button" class="outline" id="guideApply">'+action+'</button>';
+  $("guideStep").innerHTML='<p class="eyebrow">Step '+(guideIndex+1)+' of '+guide.length+'</p><h3>'+title+'</h3><p>'+desc+'</p><div class="dialog-actions"><button type="button" class="outline" id="guideApply">'+action+'</button></div>';
   $("guideApply").onclick=()=>{guide[guideIndex][3]();$("guideDialog").close();$("catalog").scrollIntoView({block:"start"});};
+  if($("guideProgress")){
+    [...$("guideProgress").children].forEach((bar,idx)=>bar.classList.toggle("active",idx<=guideIndex));
+  }
   $("guideBack").disabled=guideIndex===0;$("guideNext").textContent=guideIndex===guide.length-1?"Done":"Next";
   write(tabSeed+"guide",guideIndex);
 }
+
 for(const id of ["search","kind","cabinet","sun","window","basis","height","budget","stock","sort"])$(id).addEventListener(["search","budget","height"].includes(id)?"input":"change",refresh);
 $("reset").onclick=reset;
 for(const b of document.querySelectorAll("[data-scope]")) b.onclick=()=>{
   if(view==="saved")showView("browse");
   setScope(b.dataset.scope);$("kind").value="";refresh();
 };
-$("filterToggle").onclick=()=>{const open=$("filterPanel").classList.toggle("open");$("filterToggle").setAttribute("aria-expanded",String(open));$("filterToggle").textContent=open?"Hide filters":"Filters";};
+$("filterToggle").onclick=()=>{
+  const open=$("filterPanel").classList.toggle("open");
+  $("filterToggle").setAttribute("aria-expanded",String(open));
+  $("filterToggle").firstChild.textContent=open?"Hide filters ":"Filters ";
+};
 $("heroCabinet").onclick=()=>{if(view==="saved")showView("browse");setScope("seeds");reset();$("cabinet").value="good";refresh();$("catalog").scrollIntoView({block:"start"});};
 $("gridView").onclick=()=>{settings.layout="grid";updateSettings();};
 $("tableView").onclick=()=>{settings.layout="list";updateSettings();};
@@ -174,10 +222,26 @@ $("settingsButton").onclick=()=>$("settingsDialog").showModal();
 $("helpButton").onclick=()=>{showGuideStep();$("guideDialog").showModal();};
 $("guideNext").onclick=()=>{if(guideIndex===guide.length-1){$("guideDialog").close();return;}guideIndex++;showGuideStep();};
 $("guideBack").onclick=()=>{guideIndex=Math.max(0,guideIndex-1);showGuideStep();};
-$("regexButton").onclick=()=>$("regexDialog").showModal();
+$("regexButton").onclick=()=>{syncFlagPills();$("regexDialog").showModal();};
 $("testRegex").onclick=()=>runRegex(false);$("applyRegex").onclick=()=>runRegex(true);
 $("pattern").addEventListener("keydown",e=>{if(e.key==="Enter")runRegex(true);});
+$("flags").addEventListener("input",syncFlagPills);
+for(const b of document.querySelectorAll("[data-preset]")) b.onclick=()=>{$("pattern").value=b.dataset.preset;runRegex(false);};
+for(const b of document.querySelectorAll("[data-flag]")) b.onclick=()=>{
+  const order=["i","m","s","u"];
+  const set=new Set($("flags").value.trim().split("").filter(x=>order.includes(x)));
+  if(set.has(b.dataset.flag)) set.delete(b.dataset.flag); else set.add(b.dataset.flag);
+  $("flags").value=order.filter(f=>set.has(f)).join("");
+  syncFlagPills();
+};
+if($("themeQuick")) $("themeQuick").onclick=()=>{
+  const order=["system","light","dark"];
+  settings.theme=order[(order.indexOf(settings.theme)+1)%order.length];
+  updateSettings();
+};
 $("theme").onchange=e=>{settings.theme=e.target.value;updateSettings();};
+if($("accent")) $("accent").onchange=e=>{settings.accent=e.target.value;updateSettings();};
+if($("reduceMotion")) $("reduceMotion").onchange=e=>{settings.reduceMotion=e.target.checked;updateSettings();};
 $("perPage").onchange=e=>{settings.perPage=Number(e.target.value);updateSettings();};
 $("compact").onchange=e=>{settings.compact=e.target.checked;updateSettings();};
 $("resetSettings").onclick=()=>{settings={...defaults};updateSettings();showToast("Settings restored.");};

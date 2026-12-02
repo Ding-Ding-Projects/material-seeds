@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Catalog home and explorer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.ms-board{
+  --seed:#1f5c3e;
+  --primary:var(--seed);
+  --on-primary:#ffffff;
+  --primary-container:color-mix(in oklab,var(--seed) 16%,white);
+  --on-primary-container:color-mix(in oklab,var(--seed) 78%,black);
+  --bg:#f6f8f3;
+  --surface-1:#ffffff;
+  --surface-2:#eef3e9;
+  --surface-3:#e3ebde;
+  --ink:#132018;
+  --muted:#4b5e50;
+  --line:#cfdcd0;
+  --good-bg:#dff2e4; --good-ink:#134a2b;
+  --warn-bg:#fff0d6; --warn-ink:#6a3d00;
+  --shadow-1:0 1px 3px rgba(17,36,24,.08);
+  --shadow-2:0 12px 32px rgba(17,36,24,.10);
+  --font:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --serif:Georgia,serif;
+  color-scheme:light;
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.5 var(--font);
+  min-height:100vh;
+}
+.ms-board.dark{
+  --primary:color-mix(in oklab,var(--seed) 48%,white);
+  --on-primary:#0d2116;
+  --primary-container:color-mix(in oklab,var(--seed) 54%,black);
+  --on-primary-container:#daf4e4;
+  --bg:#101713;
+  --surface-1:#18211b;
+  --surface-2:#1f2b23;
+  --surface-3:#28362c;
+  --ink:#edf4ea;
+  --muted:#b4c4b6;
+  --line:#3a4c3f;
+  --good-bg:#1b432b; --good-ink:#c2f0ce;
+  --warn-bg:#4a2e05; --warn-ink:#ffd79e;
+  color-scheme:dark;
+}
+@keyframes glow{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(18px,-12px) scale(1.06)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ms-board *{box-sizing:border-box}
+.ms-board.still *,.ms-board.still *::before,.ms-board.still *::after{animation:none!important;transition:none!important}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 32px;background:var(--surface-1);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px}
+.mark{width:38px;height:38px;border-radius:12px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:14px}
+.nav{display:flex;gap:6px;padding:4px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
+.nav span{padding:7px 14px;border-radius:999px;font-size:13px;font-weight:650;color:var(--muted)}
+.nav span.on{background:var(--primary);color:var(--on-primary)}
+.shell{padding:24px 32px;display:grid;gap:18px}
+.hero{position:relative;overflow:hidden;border-radius:28px;border:1px solid var(--line);background:linear-gradient(135deg,var(--surface-2),color-mix(in oklab,var(--primary-container) 55%,var(--surface-1)));padding:34px;display:grid;grid-template-columns:1.2fr .9fr;gap:24px;align-items:center}
+.hero::before{content:"";position:absolute;width:360px;height:360px;right:-60px;top:-110px;border-radius:50%;background:radial-gradient(circle,color-mix(in oklab,var(--primary) 24%,transparent),transparent 70%);animation:glow 11s ease-in-out infinite}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--primary);text-transform:uppercase}
+.hero h1{margin:10px 0 12px;font-size:56px;line-height:.95;letter-spacing:-.05em}
+.hero em{font-family:var(--serif);font-weight:500;color:var(--primary)}
+.hero p{color:var(--muted);max-width:46ch;margin:0 0 18px}
+.actions{display:flex;gap:10px}
+.btn{padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--surface-1)}
+.btn.pri{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.spot{position:relative;background:var(--surface-1);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:var(--shadow-2);display:grid;gap:10px}
+.spot-img{height:180px;border-radius:14px;background:var(--surface-2);display:grid;place-items:center;color:var(--muted);font-weight:600}
+.spot-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.badge{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;background:var(--primary-container);color:var(--on-primary-container)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--surface-1);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline}
+.stat strong{font-size:24px;color:var(--primary)}
+.stat span{font-size:13px;color:var(--muted)}
+.pills{display:flex;gap:8px}
+.pills span{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface-1);font-size:13px;font-weight:650}
+.pills span.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.search-bar{display:flex;gap:10px}
+.search-in{flex:1;padding:12px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface-1);color:var(--muted)}
+.grid{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}
+.rail{background:var(--surface-1);border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:12px}
+.field{padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow-1);animation:rise 360ms ease both}
+.ms-board.compact .card-body{padding:10px 12px}
+.thumb{height:126px;background:var(--surface-2);display:grid;place-items:center;position:relative}
+.stock{position:absolute;top:10px;left:10px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:var(--good-bg);color:var(--good-ink)}
+.card-body{padding:14px 16px;display:grid;gap:8px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fact{background:var(--surface-2);border-radius:10px;padding:7px 9px;font-size:12px}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--good-bg);color:var(--good-ink)}
+.chip.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.card-foot{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+</style>
+</helmet>
+<div class="ms-board {{themeCls}} {{motionCls}} {{densityCls}}" style="--seed: {{accent}}; width: 1440px; min-height: 1180px">
+  <header class="top">
+    <div class="brand"><div class="mark">MS</div><div>Material Seeds<div style="font-size:11px;color:var(--muted);letter-spacing:.12em">THE SEED INDEX</div></div></div>
+    <nav class="nav"><span class="on">Browse</span><span>Saved 2</span><span>Settings</span><span>Guide</span></nav>
+    <span class="btn">Theme: Auto</span>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">THE MCKENZIE SEED INDEX</div>
+        <h1>Grow something<br><em>worth picking.</em></h1>
+        <p>Compare seeds by time to maturity, CAD price, and indoor cabinet suitability. Every listing opens directly on McKenzie.</p>
+        <div class="actions"><span class="btn pri">Browse seeds</span><span class="btn">Find cabinet crops</span></div>
+      </div>
+      <div class="spot">
+        <div class="spot-img">Featured Crop Botanical Artwork</div>
+        <div class="spot-row"><span class="badge">SEED SPOTLIGHT</span><div><strong>Radish German Giant</strong><div style="font-size:12px;color:var(--muted)">Maturity: 29 days · $3.29 CAD</div></div><span class="btn">Seed details</span></div>
+      </div>
+    </section>
+    <section class="stats">
+      <div class="stat"><strong>480</strong><span>store listings</span></div>
+      <div class="stat"><strong>392</strong><span>listed in stock</span></div>
+      <div class="stat"><strong>326</strong><span>with published timing</span></div>
+      <div class="stat"><strong>148</strong><span>good cabinet candidates</span></div>
+    </section>
+    <div class="pills"><span class="on">Seeds</span><span>Vegetables</span><span>Herbs</span><span>Flowers</span><span>Supplies &amp; merch</span><span>Full store</span></div>
+    <div class="search-bar"><div class="search-in">Search radishes, peas, grow kits…</div><span class="btn">.* Regex</span></div>
+    <div class="grid">
+      <aside class="rail">
+        <strong>Filters</strong>
+        <div class="field">Category: All categories</div>
+        <div class="field">Indoor cabinet: Any suitability</div>
+        <div class="field">Growing time: 60 days or less</div>
+        <div class="field">In stock only: On</div>
+      </aside>
+      <div class="cards">
+        <article class="card"><div class="thumb"><span class="stock">In stock</span></div><div class="card-body"><strong>Radish German Giant</strong><div class="facts"><div class="fact">Maturity: 29 days</div><div class="fact">Height: 15–20 cm</div></div><div class="card-foot"><span class="chip warn">Possible with care</span><span>$3.29 CAD</span></div></div></article>
+        <article class="card"><div class="thumb"><span class="stock">In stock</span></div><div class="card-body"><strong>Lettuce Buttercrunch</strong><div class="facts"><div class="fact">Harvest: 65 days</div><div class="fact">Height: 20–25 cm</div></div><div class="card-foot"><span class="chip">Good candidate</span><span>$3.49 CAD</span></div></div></article>
+        <article class="card"><div class="thumb"><span class="stock">In stock</span></div><div class="card-body"><strong>Basil Genovese Organic</strong><div class="facts"><div class="fact">Harvest: 60 days</div><div class="fact">Height: 30–45 cm</div></div><div class="card-foot"><span class="chip">Good candidate</span><span>$3.99 CAD</span></div></div></article>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1f5c3e","options":["#1f5c3e","#386636","#35589a","#8b4a14"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"density":{"editor":"enum","default":"comfortable","options":["comfortable","compact"],"section":"Layout"},"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      accent: this.props.accent ?? "#1f5c3e",
+      motionCls: (this.props.motion ?? true) ? "" : "still",
+      themeCls: (this.props.dark ?? false) ? "dark" : "",
+      densityCls: (this.props.density ?? "comfortable") === "compact" ? "compact" : ""
+    };
+  }
+}
+</script>
+</body>
+</html>

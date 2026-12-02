@@ -1,0 +1,77 @@
+{
+  "v": 3,
+  "title": "Material Seeds full UI redesign",
+  "attachments": {},
+  "launch": {
+    "view": "canvas",
+    "page": "catalog-home"
+  },
+  "pages": [
+    { "id": "catalog-home", "name": "Catalog home" },
+    { "id": "catalog-tools", "name": "Overlays and states" },
+    { "id": "growing-guide", "name": "Growing guide" },
+    { "id": "deployment-assistant", "name": "Deployment studio" },
+    { "id": "mobile", "name": "Mobile 360 px" }
+  ],
+  "boards": {
+    "CatalogHome.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 1180, "title": "Catalog home and explorer", "page": "catalog-home" },
+    "CatalogOverlays.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 1100, "title": "Regex builder, comparison matrix, and dock", "page": "catalog-tools" },
+    "CatalogStates.dc.html": { "x": 1960, "y": 0, "w": 1440, "h": 960, "title": "Product details, settings, and empty or error states", "page": "catalog-tools" },
+    "GrowingGuide.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 1080, "title": "Growing guide and cabinet suitability matrix", "page": "growing-guide" },
+    "DeploymentAssistant.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 980, "title": "Windows Deployment Assistant studio", "page": "deployment-assistant" },
+    "DeploymentStates.dc.html": { "x": 1800, "y": 0, "w": 1280, "h": 900, "title": "Approved plan receipt, verified URL, and logs", "page": "deployment-assistant" },
+    "PhoneCatalog.dc.html": { "x": 0, "y": 0, "w": 360, "h": 1520, "title": "Mobile catalog explorer at 360 px", "page": "mobile" },
+    "PhoneGuide.dc.html": { "x": 860, "y": 0, "w": 360, "h": 1200, "title": "Mobile growing guide at 360 px", "page": "mobile" }
+  },
+  "order": [
+    "CatalogHome.dc.html",
+    "CatalogOverlays.dc.html",
+    "CatalogStates.dc.html",
+    "GrowingGuide.dc.html",
+    "DeploymentAssistant.dc.html",
+    "DeploymentStates.dc.html",
+    "PhoneCatalog.dc.html",
+    "PhoneGuide.dc.html"
+  ],
+  "notes": {
+    "title-catalog-home": { "x": 0, "y": -260, "kind": "title1", "text": "Material Seeds: Catalog home", "maxW": 1840, "page": "catalog-home" },
+    "title-catalog-tools": { "x": 0, "y": -260, "kind": "title1", "text": "Material Seeds: Overlays, compare, and states", "maxW": 3760, "page": "catalog-tools" },
+    "title-growing-guide": { "x": 0, "y": -260, "kind": "title1", "text": "Material Seeds: Growing guide", "maxW": 1840, "page": "growing-guide" },
+    "title-deployment-assistant": { "x": 0, "y": -260, "kind": "title1", "text": "Material Seeds: Windows Deployment Assistant", "maxW": 3440, "page": "deployment-assistant" },
+    "title-mobile": { "x": 0, "y": -260, "kind": "title1", "text": "Material Seeds: Narrow phone (360 px)", "maxW": 1640, "page": "mobile" },
+    "sticky-catalog-home": {
+      "x": 1510, "y": 0, "w": 320, "fill": "teal", "page": "catalog-home",
+      "text": "Catalog explorer home at 1440 px.\nGlassmorphic sticky app bar with quick theme cycle, layered botanical hero with Seed Spotlight card, four tonal KPI tiles, scrollable collection chips, Regex search bar, sticky filter rail with M3 toggle switch, and product cards.\nTry accent, dark, compact, and motion in Tweaks."
+    },
+    "sticky-catalog-overlays": {
+      "x": 1510, "y": 0, "w": 320, "fill": "teal", "page": "catalog-tools",
+      "text": "Catalog overlays at 1440 px.\nRegex Workbench with quick pattern presets, toggleable i/m/s/u flag pills, live match count, and sample preview; side-by-side Comparison dialog (up to four crops) and floating Compare dock."
+    },
+    "sticky-catalog-states": {
+      "x": 3470, "y": 0, "w": 320, "fill": "teal", "page": "catalog-tools",
+      "text": "Product details sheet, Display settings modal (Theme, Accent palette, Per-page, Compact cards, Reduce animations), and clean empty or offline catalog error recovery states."
+    },
+    "sticky-growing-guide": {
+      "x": 1510, "y": 0, "w": 320, "fill": "teal", "page": "growing-guide",
+      "text": "Growing Guide page (site/docs.html) at 1440 px.\nEditorial hero with quick-jump links, four-card Cabinet Suitability Reference Matrix, and animated accordion sections matching the main catalog tokens."
+    },
+    "sticky-deployment-assistant": {
+      "x": 1350, "y": 0, "w": 320, "fill": "teal", "page": "deployment-assistant",
+      "text": "Windows Deployment Assistant studio at 1280 px.\nThree-step progress stepper, Docker Desktop Linux-mode target status, instance form with LAN switch and contextual callout, and managed instance cards with per-action buttons."
+    },
+    "sticky-deployment-states": {
+      "x": 3150, "y": 0, "w": 320, "fill": "teal", "page": "deployment-assistant",
+      "text": "Deployment review and logs state.\nDisplays the five-minute single-use approval plan digest, verified local catalog URL badge, and dark monospace container log viewer."
+    },
+    "sticky-phone-catalog": {
+      "x": 430, "y": 0, "w": 320, "fill": "teal", "page": "mobile",
+      "text": "Catalog explorer at 360 px.\nCollapsible Filters button with active filter badge, horizontally scrollable collections, zero horizontal overflow, and full-width touch-friendly cards."
+    },
+    "sticky-phone-guide": {
+      "x": 1290, "y": 0, "w": 320, "fill": "teal", "page": "mobile",
+      "text": "Growing Guide at 360 px.\nSingle-column suitability cards and full-width expandable sections with 44 px+ touch targets."
+    }
+  },
+  "createdOnFiles": { "at": "2026-12-01T00:00:00Z", "v": 1 },
+  "designSystems": []
+}

@@ -1,6 +1,119 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Material Seeds Deployment Assistant</title><link rel="stylesheet" href="./style.css"><script defer src="./ui.js"></script></head>
-<body><main><header><p class="kicker">MATERIAL SEEDS / LOCAL DEPLOYMENT</p><h1>Deployment Assistant</h1><p>Plan, deploy, and manage your own Docker copy of the seed catalog.</p><p id="provenance"></p></header>
-<section><h2>1. Choose a target</h2><p><strong>Available:</strong> Docker Desktop on this PC, in Linux-container mode.</p><details><summary>Other target support</summary><p>SSH hosts, VirtualBox, VMware, USB flashing, and Raspberry Pi are not supported in this edition. The assistant does not install Docker, alter firewalls, or write physical disks.</p></details></section>
-<section><h2>2. Preview the deployment</h2><form id="setup"><label>Instance name <input id="name" value="garden" required maxlength="36" pattern="[a-z][a-z0-9\-]*"></label><label>Host port <input id="port" type="number" min="1024" max="65535" value="8080" required></label><label><input id="lan" type="checkbox"> Expose on the LAN instead of only this PC</label><p class="hint">LAN mode has no login. Use it only on a trusted network.</p><button id="preview" type="submit">Preview</button></form><div id="plan" hidden><h3>3. Review and deploy</h3><pre id="preview-data"></pre><button type="button" id="deploy">Deploy this plan</button></div><p id="status" aria-live="polite"></p><div id="links"></div></section>
-<section><h2>Managed deployments</h2><p>Only instances created by this assistant appear here.</p><button type="button" id="refresh">Refresh list</button><div id="instances"></div><pre id="logs" hidden aria-label="Instance logs"></pre></section>
-</main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Material Seeds Deployment Assistant</title>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./ui.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <svg class="logo" width="38" height="38" viewBox="0 0 48 48" aria-hidden="true">
+        <rect width="48" height="48" rx="14" fill="#1f5c3e"/>
+        <path fill="none" stroke="#e4f7c8" stroke-width="2.5" stroke-linecap="round" d="M24 35V20M16.5 35.5h15"/>
+        <path fill="#a9e6a8" d="M24 23.5c-8 0-12-4.2-12-10 7.2 0 12 3.8 12 10Z"/>
+        <path fill="#d8f5bf" d="M24 21c0-6.5 4.4-11 12-11.5 0 6.2-4.2 11-12 11.5Z"/>
+      </svg>
+      <div>
+        <p class="kicker">MATERIAL SEEDS / LOCAL DEPLOYMENT</p>
+        <h1>Deployment Assistant</h1>
+      </div>
+    </div>
+    <div class="top-controls">
+      <span id="provenance" class="chip mono">Reading bundled source…</span>
+      <button type="button" id="daTheme" class="pill-btn">Theme: Auto</button>
+      <button type="button" id="daMotion" class="pill-btn">Motion: On</button>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="intro-banner">
+    <p>Plan, deploy, and manage your own local Docker copy of the Material Seeds catalog with checksum verification.</p>
+    <ol class="stepper" aria-label="Deployment workflow">
+      <li id="step1" class="step done"><span class="step-num">1</span><span>Target ready</span></li>
+      <li id="step2" class="step active"><span class="step-num">2</span><span>Configure &amp; preview</span></li>
+      <li id="step3" class="step"><span class="step-num">3</span><span>Review &amp; deploy</span></li>
+    </ol>
+  </section>
+
+  <div class="studio-grid">
+    <div class="col">
+      <section class="card">
+        <div class="card-head">
+          <h2>1. Choose a target</h2>
+          <span class="status-pill ok">Docker Desktop · Linux mode</span>
+        </div>
+        <p class="muted"><strong>Available:</strong> Docker Desktop on this PC, in Linux-container mode.</p>
+        <details class="support-note">
+          <summary>Other target support</summary>
+          <p>SSH hosts, VirtualBox, VMware, USB flashing, and Raspberry Pi are not supported in this edition. The assistant does not install Docker, alter firewalls, or write physical disks.</p>
+        </details>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>2. Preview the deployment</h2>
+          <span class="status-pill neutral">Local Compose</span>
+        </div>
+        <form id="setup" class="form-stack">
+          <label class="field">
+            <span>Instance name</span>
+            <input id="name" value="garden" required maxlength="36" pattern="[a-z][a-z0-9\-]*">
+          </label>
+          <label class="field">
+            <span>Host port</span>
+            <input id="port" type="number" min="1024" max="65535" value="8080" required>
+          </label>
+          <label class="switch-row">
+            <input id="lan" type="checkbox">
+            <span>Expose on the LAN instead of only this PC</span>
+          </label>
+          <p id="lanWarning" class="hint callout">Loopback only (127.0.0.1) is active by default. LAN mode has no login—use it only on a trusted network.</p>
+          <div class="btn-row">
+            <button id="preview" class="btn primary" type="submit">Preview deployment plan</button>
+          </div>
+        </form>
+
+        <div id="plan" class="plan-box" hidden>
+          <div class="card-head">
+            <h3>3. Review and deploy</h3>
+            <span class="status-pill warn">Approval valid 5 min</span>
+          </div>
+          <pre id="preview-data"></pre>
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="deploy">Deploy this plan</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card status-card">
+        <div class="card-head">
+          <h2>Activity &amp; verified URL</h2>
+          <span id="activityDot" class="activity-dot" aria-hidden="true"></span>
+        </div>
+        <p id="status" class="status-text" aria-live="polite">Ready to verify Docker Desktop and preview a plan.</p>
+        <div id="links" class="links-box"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Managed deployments</h2>
+            <p class="muted">Only instances created by this assistant appear here.</p>
+          </div>
+          <button type="button" class="btn outline" id="refresh">Refresh list</button>
+        </div>
+        <div id="instances" class="instances-list"></div>
+        <pre id="logs" class="terminal-logs" hidden aria-label="Instance logs"></pre>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Regex builder, comparison matrix, and dock</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.ms-board{--seed:#1f5c3e;--primary:var(--seed);--on-primary:#fff;--primary-container:color-mix(in oklab,var(--seed) 16%,white);--on-primary-container:color-mix(in oklab,var(--seed) 78%,black);--bg:#f6f8f3;--surface-1:#fff;--surface-2:#eef3e9;--ink:#132018;--muted:#4b5e50;--line:#cfdcd0;--font:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,monospace;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font)}
+.ms-board.dark{--primary:color-mix(in oklab,var(--seed) 48%,white);--on-primary:#0d2116;--primary-container:color-mix(in oklab,var(--seed) 54%,black);--on-primary-container:#daf4e4;--bg:#101713;--surface-1:#18211b;--surface-2:#1f2b23;--ink:#edf4ea;--muted:#b4c4b6;--line:#3a4c3f}
+.ms-board *{box-sizing:border-box}
+.ms-board.still *,.ms-board.still *::before,.ms-board.still *::after{animation:none!important;transition:none!important}
+.wrap{padding:34px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.panel{background:var(--surface-1);border:1px solid var(--line);border-radius:26px;padding:24px;display:grid;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);font-size:12px;font-weight:700}
+.chip.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.input{padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-family:var(--mono);font-size:14px}
+table{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:13px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{background:var(--surface-2)}
+.dock{grid-column:1/-1;background:var(--surface-1);border:1px solid var(--primary);border-radius:999px;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.btn{padding:9px 18px;border-radius:999px;font-weight:700;font-size:13px;border:1px solid var(--line);background:var(--surface-1)}
+.btn.pri{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+</style>
+</helmet>
+<div class="ms-board {{themeCls}} {{motionCls}} {{densityCls}}" style="--seed: {{accent}}; width: 1440px; min-height: 1100px">
+  <div class="wrap">
+    <section class="panel">
+      <h2>Regular expression builder</h2>
+      <p style="color:var(--muted)">Guided quick presets, flag pills, bounded worker validation, and live sample matches.</p>
+      <div class="chips"><span class="chip on">Radish or Pea</span><span class="chip">Organic</span><span class="chip">Compact / Dwarf</span><span class="chip">Culinary Herbs</span></div>
+      <div class="input">^(radish|pea)\b</div>
+      <div class="chips"><span class="chip on">i (ignore case)</span><span class="chip">m</span><span class="chip">s</span><span class="chip">u</span></div>
+      <div class="input" style="font-family:var(--font);color:var(--muted)">18 catalog matches · Sample: Radish German Giant · Pea Sugar Snap</div>
+      <div style="display:flex;gap:10px"><span class="btn">Test against catalog</span><span class="btn pri">Apply expression</span></div>
+    </section>
+    <section class="panel">
+      <h2>Compare products</h2>
+      <table>
+        <thead><tr><th>Specification</th><th>Radish German Giant</th><th>Lettuce Buttercrunch</th></tr></thead>
+        <tbody>
+          <tr><th>Price (CAD)</th><td>$3.29</td><td>$3.49</td></tr>
+          <tr><th>Milestone</th><td>Maturity: 29 days</td><td>Harvest: 65 days</td></tr>
+          <tr><th>Germination</th><td>4–7 days</td><td>7–10 days</td></tr>
+          <tr><th>Cabinet estimate</th><td>Possible with care</td><td>Good candidate</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <div class="dock"><strong>2 of 4 selected</strong><span style="color:var(--muted)">Radish German Giant · Lettuce Buttercrunch</span><div style="display:flex;gap:8px"><span class="btn pri">Compare</span><span class="btn">Clear</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1f5c3e","options":["#1f5c3e","#386636","#35589a","#8b4a14"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"density":{"editor":"enum","default":"comfortable","options":["comfortable","compact"],"section":"Layout"},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      accent: this.props.accent ?? "#1f5c3e",
+      motionCls: (this.props.motion ?? true) ? "" : "still",
+      themeCls: (this.props.dark ?? false) ? "dark" : "",
+      densityCls: (this.props.density ?? "comfortable") === "compact" ? "compact" : ""
+    };
+  }
+}
+</script>
+</body>
+</html>
